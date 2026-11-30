@@ -1,21 +1,14 @@
 name: Deploy fasto.ll.land
 
-# Takes the fasto/ folder from liberland/site, builds it the same way as the
-# main site and publishes it at https://fasto.ll.land (the site's canonical home).
-# liberland/site sends a repository_dispatch "fasto-updated" after every change to
-# fasto/ (needs the FASTO_DISPATCH_TOKEN secret there), so updates go out within a
-# minute or two. The schedule is only a fallback: GitHub runs "*/5" crons far less
-# often in practice. A scheduled run deploys only when fasto/ changed since the last
-# deploy (the deployed commit is written to /version.txt).
+# Builds this repository and publishes it at https://fasto.ll.land.
+# Runs on every push to main and can be started by hand (Actions -> Run workflow).
+# fasto-news.yml starts it after it commits news from "novinka" issues.
+# The deployed commit is written to /version.txt.
 
 on:
-  workflow_dispatch:
-  repository_dispatch:
-    types: [fasto-updated]
   push:
     branches: [main]
-  schedule:
-    - cron: '*/5 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,49 +20,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    outputs:
-      sha: ${{ steps.src.outputs.sha }}
-      deploy: ${{ steps.src.outputs.deploy }}
-    steps:
-      - id: src
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          sha=$(gh api "repos/liberland/site/commits?sha=master&path=fasto&per_page=1" --jq '.[0].sha')
-          live=$(curl -fsS --max-time 20 https://fasto.ll.land/version.txt 2>/dev/null | tr -d '[:space:]' || true)
-          echo "latest fasto/ commit: $sha, deployed: ${live:-none}"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          if [ "$EVENT" != "schedule" ] || [ "$sha" != "$live" ]; then
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-          fi
-
   deploy:
-    needs: check
-    if: needs.check.outputs.deploy == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: liberland/site
-          ref: ${{ needs.check.outputs.sha }}
       - uses: actions/configure-pages@v5
       - name: Generate Fasto pages
-        run: python3 fasto/build.py
+        run: python3 build.py
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r fasto/. _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' ./ _site/
           # Safety net for any leftover links to the old address
           grep -rlI 'liberlandlimited\.com/fasto' _site | xargs -r sed -i 's#liberlandlimited\.com/fasto#fasto.ll.land#g'
-          echo "${{ needs.check.outputs.sha }}" > _site/version.txt
+          echo "${{ github.sha }}" > _site/version.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
