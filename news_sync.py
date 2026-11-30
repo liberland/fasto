@@ -32,6 +32,7 @@ IMAGE_HOSTS = (
     "https://user-images.githubusercontent.com/",
     "https://private-user-images.githubusercontent.com/",
     "https://raw.githubusercontent.com/liberland/site/",
+    "https://raw.githubusercontent.com/liberland/fasto/",
 )
 
 TOKEN = os.environ["GITHUB_TOKEN"]
