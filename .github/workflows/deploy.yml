@@ -37,7 +37,7 @@ jobs:
           # Safety net for any leftover links to the old address
           grep -rlI 'liberlandlimited\.com/fasto' _site | xargs -r sed -i 's#liberlandlimited\.com/fasto#fasto.ll.land#g'
           echo "${{ github.sha }}" > _site/version.txt
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deployment
