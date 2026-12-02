@@ -31,7 +31,7 @@ T["cs"] = dict(
     title="Nábytek, který není toxický, a skříně na míru bez dřevotřísky – Fasto",
     description="Nábytek bez přidaného formaldehydu a skříně na míru bez dřevotřísky. Renovace a stavba zomes v Česku, Chorvatsku i v Liberlandu. Prodejna v Batině.",
     skip="Přeskočit na obsah", home="Fasto, úvod", menu="Menu", nav_label="Hlavní", lang_label="Jazyk",
-    nav=["Nábytek", "Skříně", "Renovace", "Zomes", "Prodejna", "Novinky"],
+    nav=["Nábytek", "Skříně", "Renovace", "Realizace", "Zomes", "Prodejna", "Novinky"],
     news_eyebrow="Novinky", news_title="Co je u nás nového", news_photos="fotek", news_open="Otevřít galerii", news_photo="Fotka",
     lb_close="Zavřít", lb_prev="Předchozí fotka", lb_next="Další fotka",
     cta_short="Poptat",
@@ -123,8 +123,8 @@ T["cs"] = dict(
     close_lead="Nábytek, skříň na míru, renovace nebo zome: zavolejte a domluvíme prohlídku nebo schůzku.",
     call="Zavolat", map_praha="Praha na mapě", map_batina="Batina na mapě",
     foot_offer="Nabídka", foot_company="Firma",
-    foot_links=["Nábytek bez formaldehydu", "Skříně na míru bez dřevotřísky", "Renovace", "Stavba nových zomes"],
-    foot_company_links=["Postup", "Prodejna Batina", "Časté otázky"],
+    foot_links=["Nábytek bez formaldehydu", "Skříně na míru bez dřevotřísky", "Renovace", "Stavba nových zomes", "Plovoucí domy"],
+    foot_company_links=["Realizace", "Postup", "Prodejna Batina", "Časté otázky"],
     registry="Výpis z obchodního rejstříku",
     legal="FASTO s.r.o., IČO 252 65 474, sídlo Loretánské náměstí 109/3, Hradčany, 118 00 Praha 1. Zapsána v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 353965.",
     hero_alt="Vizualizace zome s dřevěným rámem u rybníka",
@@ -134,7 +134,7 @@ T["en"] = dict(
     title="Non-toxic furniture and fitted wardrobes without chipboard – Fasto",
     description="Furniture with no added formaldehyde and fitted wardrobes without chipboard. Renovations and zome construction in Czechia, Croatia and Liberland. Shop in Batina.",
     skip="Skip to content", home="Fasto, home", menu="Menu", nav_label="Main", lang_label="Language",
-    nav=["Furniture", "Wardrobes", "Renovation", "Zomes", "Shop", "News"],
+    nav=["Furniture", "Wardrobes", "Renovation", "Projects", "Zomes", "Shop", "News"],
     news_eyebrow="News", news_title="What’s new", news_photos="photos", news_open="Open gallery", news_photo="Photo",
     lb_close="Close", lb_prev="Previous photo", lb_next="Next photo",
     cta_short="Enquire",
@@ -226,8 +226,8 @@ T["en"] = dict(
     close_lead="Furniture, a fitted wardrobe, a renovation or a zome: call us and we will arrange a visit or a meeting.",
     call="Call", map_praha="Prague on map", map_batina="Batina on map",
     foot_offer="What we do", foot_company="Company",
-    foot_links=["Formaldehyde-free furniture", "Fitted wardrobes without chipboard", "Renovation", "New zomes"],
-    foot_company_links=["Process", "Batina shop", "FAQ"],
+    foot_links=["Formaldehyde-free furniture", "Fitted wardrobes without chipboard", "Renovation", "New zomes", "Floating houses"],
+    foot_company_links=["Projects", "Process", "Batina shop", "FAQ"],
     registry="Czech commercial register entry",
     legal="FASTO s.r.o., Company ID 252 65 474, registered office Loretánské náměstí 109/3, Hradčany, 118 00 Prague 1, Czech Republic. Registered in the Commercial Register kept by the Municipal Court in Prague, Section C, File 353965.",
     hero_alt="Visualisation of a timber-framed zome by a pond",
@@ -237,7 +237,7 @@ T["hr"] = dict(
     title="Namještaj koji nije toksičan i ormari po mjeri bez iverice – Fasto",
     description="Namještaj bez dodanog formaldehida i ormari po mjeri bez iverice. Renovacije i gradnja zomea u Češkoj, Hrvatskoj i Liberlandu. Prodavaonica u Batini.",
     skip="Preskoči na sadržaj", home="Fasto, početna", menu="Izbornik", nav_label="Glavni", lang_label="Jezik",
-    nav=["Namještaj", "Ormari", "Renovacije", "Zomei", "Prodavaonica", "Novosti"],
+    nav=["Namještaj", "Ormari", "Renovacije", "Realizacije", "Zomei", "Prodavaonica", "Novosti"],
     news_eyebrow="Novosti", news_title="Što je novo kod nas", news_photos="fotografija", news_open="Otvori galeriju", news_photo="Fotografija",
     lb_close="Zatvori", lb_prev="Prethodna fotografija", lb_next="Sljedeća fotografija",
     cta_short="Upit",
@@ -329,12 +329,70 @@ T["hr"] = dict(
     close_lead="Namještaj, ormar po mjeri, renovacija ili zome: nazovite nas i dogovorit ćemo pregled ili sastanak.",
     call="Nazovite", map_praha="Prag na karti", map_batina="Batina na karti",
     foot_offer="Ponuda", foot_company="Tvrtka",
-    foot_links=["Namještaj bez formaldehida", "Ormari po mjeri bez iverice", "Renovacije", "Gradnja novih zomea"],
-    foot_company_links=["Postupak", "Prodavaonica Batina", "Česta pitanja"],
+    foot_links=["Namještaj bez formaldehida", "Ormari po mjeri bez iverice", "Renovacije", "Gradnja novih zomea", "Plutajuće kuće"],
+    foot_company_links=["Realizacije", "Postupak", "Prodavaonica Batina", "Česta pitanja"],
     registry="Izvadak iz češkog trgovačkog registra",
     legal="FASTO s.r.o., matični broj (IČO) 252 65 474, sjedište Loretánské náměstí 109/3, Hradčany, 118 00 Prag 1, Češka. Upisano u trgovački registar Gradskog suda u Pragu, odjel C, uložak 353965.",
     hero_alt="Vizualizacija zomea s drvenim okvirom uz ribnjak",
 )
+
+# Our work (photo gallery) and "what else we can do" (floating house).
+T["cs"].update(
+    real_eyebrow="Realizace",
+    real_title='Kamenné podlahy <span class="accent-pond">a schodiště</span>',
+    real_lead="Žulové podlahy, schody a podesty ve schodišti nové kancelářské budovy. Fotky z pokládky i z hotového díla.",
+    real_alt=["Vyleštěná žulová podlaha u prosklené stěny se schodištěm a výtahem", "Žulová podlaha a schody u výtahu", "Chodba se žulovou podlahou podél oken, vzadu schody", "Žulové schody podél betonové stěny, pohled shora", "Žulové stupně a podlaha, detail shora", "Schody přecházející v podestu u oken", "Podesta u prosklené fasády", "Podesta u prosklené stěny, pohled ze schodů", "Žulové schody a podlaha u vstupu do kanceláří", "Podesta u prosklené stěny se schody vlevo", "Pokládka podesty, vyrovnávání desek", "Pokládka podlahy s nivelačními klipy", "Pokládka podlahy u schodiště s nivelačními klipy"],
+    real_more="Další fotky",
+    boat_eyebrow="Co dalšího umíme",
+    boat_title='Plovoucí dům <span class="accent-pond">na vodě</span>',
+    boat_lead="Kromě nábytku, renovací a zomes navrhujeme a stavíme i plovoucí domy. Obytná kabina stojí na pontonové palubě, kolem je terasa a na střeše další terasa s výhledem na vodu.",
+    boat_facts=[("Kabina", "cca 5 × 8 m"), ("Paluba", "cca 8 × 8 m"), ("Navíc", "střešní terasa")],
+    boat_rooms="Uvnitř je obývací pokoj s jídelnou, kuchyňský kout, ložnice, koupelna s WC a komora. Velké posuvné prosklené stěny otevírají kabinu na palubu.",
+    boat_alt="Vizualizace plovoucího domu: tmavá obytná kabina na dřevěné palubě s pontony a střešní terasou",
+    boat_caption="Vizualizace plovoucího domu",
+    boat_plan_alt="Ukázkový půdorys plovoucího domu s obývacím pokojem, kuchyní, ložnicí a koupelnou",
+    boat_plan_caption="Ukázkový půdorys kabiny",
+    boat_cta="Poptat plovoucí dům",
+)
+T["en"].update(
+    real_eyebrow="Our work",
+    real_title='Stone floors <span class="accent-pond">and stairs</span>',
+    real_lead="Granite floors, stairs and landings in the stairwell of a new office building. Photos from laying the stone and of the finished work.",
+    real_alt=["Polished granite floor by a glass wall with stairs and a lift", "Granite floor and stairs by the lift", "Corridor with a granite floor along the windows, stairs at the back", "Granite stairs along a concrete wall, seen from above", "Granite steps and floor, detail from above", "Stairs leading onto the landing by the windows", "Landing by the glass facade", "Landing by the glass wall, seen from the stairs", "Granite stairs and floor at the office entrance", "Landing by the glass wall with stairs on the left", "Laying the landing, levelling the slabs", "Laying the floor with levelling clips", "Laying the floor by the stairs with levelling clips"],
+    real_more="More photos",
+    boat_eyebrow="What else we do",
+    boat_title='A house <span class="accent-pond">on the water</span>',
+    boat_lead="Besides furniture, renovations and zomes, we also design and build floating houses. The living cabin sits on a pontoon deck with a terrace around it and another terrace on the roof, looking out over the water.",
+    boat_facts=[("Cabin", "approx. 5 × 8 m"), ("Deck", "approx. 8 × 8 m"), ("Plus", "roof terrace")],
+    boat_rooms="Inside there is a living room with a dining area, a kitchenette, a bedroom, a bathroom with WC and a storeroom. Large sliding glass walls open the cabin onto the deck.",
+    boat_alt="Floating house visualisation: dark living cabin on a timber deck with pontoons and a roof terrace",
+    boat_caption="Floating house visualisation",
+    boat_plan_alt="Sample floor plan of a floating house with living room, kitchen, bedroom and bathroom",
+    boat_plan_caption="Sample cabin floor plan",
+    boat_cta="Ask about a floating house",
+)
+T["hr"].update(
+    real_eyebrow="Realizacije",
+    real_title='Kameni podovi <span class="accent-pond">i stubište</span>',
+    real_lead="Granitni podovi, stube i podesti u stubištu nove poslovne zgrade. Fotografije s polaganja i gotovog rada.",
+    real_alt=["Polirani granitni pod uz staklenu stijenu sa stubištem i dizalom", "Granitni pod i stube uz dizalo", "Hodnik s granitnim podom uz prozore, stube u pozadini", "Granitne stube uz betonski zid, pogled odozgo", "Granitne stube i pod, detalj odozgo", "Stube koje vode na podest uz prozore", "Podest uz staklenu fasadu", "Podest uz staklenu stijenu, pogled sa stuba", "Granitne stube i pod na ulazu u urede", "Podest uz staklenu stijenu sa stubama lijevo", "Polaganje podesta, niveliranje ploča", "Polaganje poda s klipsama za niveliranje", "Polaganje poda uz stubište s klipsama za niveliranje"],
+    real_more="Još fotografija",
+    boat_eyebrow="Što još radimo",
+    boat_title='Kuća <span class="accent-pond">na vodi</span>',
+    boat_lead="Osim namještaja, renovacija i zomea projektiramo i gradimo i plutajuće kuće. Stambena kabina stoji na pontonskoj palubi, oko nje je terasa, a na krovu još jedna terasa s pogledom na vodu.",
+    boat_facts=[("Kabina", "oko 5 × 8 m"), ("Paluba", "oko 8 × 8 m"), ("Dodatno", "krovna terasa")],
+    boat_rooms="Unutra su dnevni boravak s blagovaonicom, čajna kuhinja, spavaća soba, kupaonica s WC-om i ostava. Velike klizne staklene stijene otvaraju kabinu prema palubi.",
+    boat_alt="Vizualizacija plutajuće kuće: tamna stambena kabina na drvenoj palubi s pontonima i krovnom terasom",
+    boat_caption="Vizualizacija plutajuće kuće",
+    boat_plan_alt="Oglední tlocrt plutajuće kuće s dnevnim boravkom, kuhinjom, spavaćom sobom i kupaonicom",
+    boat_plan_caption="Oglední tlocrt kabine",
+    boat_cta="Upit za plutajuću kuću",
+)
+
+# Our-work photos in assets/realizace: NN.webp (full) and NN-n.webp (grid thumbnail), with sizes.
+WORKS = [(1600, 1200), (1200, 1600), (1600, 1200), (1600, 1197), (1122, 1500), (1122, 1500), (1600, 1200),
+         (1600, 1200), (1197, 1600), (1600, 1200), (1600, 1197), (1122, 1500), (1197, 1600)]
+WORKS_SHOWN = 9  # the rest open from the lightbox
 
 # Fixed non-breaking spaces after one-letter prepositions and conjunctions (Czech and Croatian typography).
 NBSP_RE = re.compile(r"(?<![\w&;<])([ksvzouaiKSVZOUAI]) ")
@@ -499,6 +557,25 @@ def render_news(lang, t, R):
 '''
 
 
+def render_works(t, R):
+    shots = []
+    for k, (w, h) in enumerate(WORKS):
+        n = f"{k + 1:02d}"
+        alt = t["real_alt"][k]
+        full = f"{R}assets/realizace/{n}.webp"
+        if k >= WORKS_SHOWN:
+            shots.append(f'    <button class="news__shot" type="button" hidden data-full="{full}" data-alt="{alt}"></button>')
+            continue
+        more = len(WORKS) - WORKS_SHOWN
+        extra = (f'<span class="news__more">+{more}<span class="visually-hidden"> {t["real_more"]}</span></span>'
+                 if k == WORKS_SHOWN - 1 and more > 0 else "")
+        shots.append(
+            f'    <button class="news__shot works__shot" type="button" data-full="{full}" data-alt="{alt}">'
+            f'<img src="{R}assets/realizace/{n}-n.webp" width="{round(w * .45)}" height="{round(h * .45)}" loading="lazy" alt="{alt}">{extra}</button>'
+        )
+    return "\n".join(shots)
+
+
 def lang_redirect(lang, R):
     """Inline script: send first-time visitors to their language.
 
@@ -542,7 +619,7 @@ def render(lang, path, locale):
                 f'<img src="{R}assets/flags/{flagfile}.svg" width="24" height="16" alt="{label}"></a>')
 
     flags = "".join(flag(c, p, f, lbl) for c, p, _, f, lbl in LANGS)
-    nav_ids = ["nabytek", "skrine", "renovace", "zomes", "prodejna", "novinky"]
+    nav_ids = ["nabytek", "skrine", "renovace", "realizace", "zomes", "prodejna", "novinky"]
     nav = "\n".join(
         f'    <li><a class="nav__link" href="#{i}">{n}</a></li>' for i, n in zip(nav_ids, t["nav"])
     )
@@ -579,6 +656,7 @@ def render(lang, path, locale):
         )
 
     facts = "\n".join(f"    <li><b>{a}</b>{b}</li>" for a, b in t["z_facts"])
+    boat_facts = "\n".join(f"    <li><b>{a}</b>{b}</li>" for a, b in t["boat_facts"])
     steps = "\n".join(
         f'   <li class="step reveal" style="--d:{i * .12:.2f}s"><span class="k">0{i + 1}</span><h3>{a}</h3><p>{b}</p></li>'
         for i, (a, b) in enumerate(t["steps"])
@@ -591,9 +669,9 @@ def render(lang, path, locale):
    </details>'''
         for i, (q, a) in enumerate(faq_items)
     )
-    foot_offer_ids = ["nabytek", "skrine", "renovace", "zomes"]
+    foot_offer_ids = ["nabytek", "skrine", "renovace", "zomes", "plovouci-dum"]
     foot_offer = "\n".join(f'     <li><a href="#{i}">{n}</a></li>' for i, n in zip(foot_offer_ids, t["foot_links"]))
-    foot_company_ids = ["postup", "prodejna", "faq"]
+    foot_company_ids = ["realizace", "postup", "prodejna", "faq"]
     foot_company = "\n".join(f'     <li><a href="#{i}">{n}</a></li>' for i, n in zip(foot_company_ids, t["foot_company_links"]))
     bullets = lambda items: "\n".join(f"     <li><b>{a}:</b> {b}</li>" for a, b in items)
     tips = "\n".join(
@@ -769,6 +847,17 @@ def render(lang, path, locale):
  </div>
 </section>
 
+<section class="sec works" id="realizace" aria-labelledby="realizace-title">
+ <div class="wrap">
+  <span class="eyebrow reveal">{t["real_eyebrow"]}</span>
+  <h2 class="display-lg reveal" id="realizace-title" style="--d:.08s">{t["real_title"]}</h2>
+  <p class="lead reveal" style="--d:.16s">{t["real_lead"]}</p>
+  <div class="news__gallery works__grid reveal" style="--d:.24s">
+{render_works(t, R)}
+  </div>
+ </div>
+</section>
+
 <section class="sec zomes" id="zomes" aria-labelledby="zomes-title">
  <div class="wrap two">
   <figure class="reveal">
@@ -790,6 +879,31 @@ def render(lang, path, locale):
      <p>{t["z_plan_text"]}</p>
     </div>
    </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec boat" id="plovouci-dum" aria-labelledby="boat-title">
+ <div class="wrap two">
+  <div>
+   <span class="eyebrow reveal">{t["boat_eyebrow"]}</span>
+   <h2 class="display-lg reveal" id="boat-title" style="--d:.08s">{t["boat_title"]}</h2>
+   <p class="lead reveal" style="--d:.16s">{t["boat_lead"]}</p>
+   <ul class="facts facts--pond reveal" style="--d:.24s">
+{boat_facts}
+   </ul>
+   <p class="boat__rooms reveal" style="--d:.28s">{t["boat_rooms"]}</p>
+   <div class="reveal" style="--d:.32s;margin-top:32px"><a class="btn" href="#kontakt">{t["boat_cta"]} <span class="arr" aria-hidden="true">→</span></a></div>
+  </div>
+  <div class="boat__media news__gallery">
+   <figure class="reveal">
+    <button class="news__shot boat__shot" type="button" data-full="{R}assets/plovouci-dum.webp" data-alt="{t["boat_caption"]}"><img src="{R}assets/plovouci-dum.webp" width="1408" height="768" loading="lazy" alt="{t["boat_alt"]}"></button>
+    <figcaption>{t["boat_caption"]}</figcaption>
+   </figure>
+   <figure class="reveal" style="--d:.1s">
+    <button class="news__shot boat__shot" type="button" data-full="{R}assets/plovouci-dum-pudorys.webp" data-alt="{t["boat_plan_caption"]}"><img src="{R}assets/plovouci-dum-pudorys.webp" width="1380" height="752" loading="lazy" alt="{t["boat_plan_alt"]}"></button>
+    <figcaption>{t["boat_plan_caption"]}</figcaption>
+   </figure>
   </div>
  </div>
 </section>
