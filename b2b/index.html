@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="cs" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FASTO B2B – gastro, dílenské a skladové vybavení na IČO</title>
+<meta name="description" content="Profesionální gastro, dílenské, topné a skladové vybavení pro firmy a živnostníky. Prodej na IČO, platba na zálohovou fakturu, dodání po celé ČR.">
+<!-- Po doplnění ostrých produktů, cen a kontaktů následující řádek smažte, aby web našly vyhledávače. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16263a">
+<link rel="canonical" href="https://fasto.ll.land/b2b/">
+<link rel="icon" href="../assets/fasto-stripes-charcoal.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/poppins-700-italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="img/sklad.webp" as="image">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../shop/shop.css">
+<link rel="stylesheet" href="theme.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+<div class="progress" aria-hidden="true"></div>
+
+<div class="topbar bg-ink text-on-ink">
+ <div class="wrap flex flex-wrap items-center gap-x-6 gap-y-2 py-2 text-[13px] leading-5">
+  <strong class="topbar__badge"><span>Prodej pouze na IČO</span></strong>
+  <span class="max-sm:hidden">Tel.: <span data-phone></span></span>
+  <span class="max-md:hidden">E-mail: <span data-email></span></span>
+  <span class="ml-auto max-lg:hidden"><span data-company="name"></span> · IČO <span data-company="ico"></span> · DIČ <span data-company="dic"></span></span>
+ </div>
+</div>
+
+<header class="header header--shop">
+ <div class="wrap header__in">
+  <a class="flex items-center gap-3 text-ink no-underline" href="./" aria-label="FASTO B2B, úvod">
+   <img src="../assets/fasto-wordmark-charcoal.svg" alt="" width="116" height="24">
+   <span class="tag tag--timber">B2B</span>
+  </a>
+  <form class="search" role="search" id="hledani">
+   <label class="visually-hidden" for="q">Hledat v katalogu</label>
+   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5"/><path d="m12 12 4.5 4.5"/></svg>
+   <input id="q" type="search" placeholder="Hledat produkt nebo parametr" autocomplete="off">
+  </form>
+  <nav class="nav" aria-label="Hlavní">
+   <ul class="nav__links" id="menu">
+    <li><a class="nav__link" href="#katalog">Katalog</a></li>
+    <li><a class="nav__link" href="#postup">Jak objednat</a></li>
+    <li><a class="nav__link" href="#faq">Časté otázky</a></li>
+   </ul>
+   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+   <details class="quick">
+    <summary class="btn btn--sm">Kontakt</summary>
+    <div class="quick__box grid gap-1 text-[15px]">
+     <b class="font-display">B2B oddělení</b>
+     <span>Telefon: <span data-phone></span></span>
+     <span>E-mail: <span data-email></span></span>
+    </div>
+   </details>
+  </nav>
+ </div>
+</header>
+
+<main id="obsah">
+
+<section class="hero hero--shop" aria-labelledby="hero-title">
+ <div class="hero__text">
+  <span class="eyebrow hero__fade">Pro firmy a živnostníky</span>
+  <h1 class="display mt-6 hero__fade" id="hero-title">Profesionální vybavení pro gastronomii, dílny a&nbsp;provozy za velkoobchodní ceny.</h1>
+  <p class="lead hero__fade">Dodání z&nbsp;centrálního EU skladu do 3–5 pracovních dnů přímo do vaší provozovny. Daňový doklad samozřejmostí, platba na zálohovou fakturu.</p>
+  <div class="hero__actions hero__fade">
+   <a class="btn btn--cta" href="#katalog">Zobrazit katalog <span class="arr" aria-hidden="true">→</span></a>
+   <a class="btn btn--ghost" href="#postup">Jak objednat</a>
+  </div>
+ </div>
+ <div class="hero__art" aria-hidden="true">
+  <span class="band band--ink" style="--i:0"></span>
+  <span class="band band--ink" style="--i:1"></span>
+  <span class="band band--ink" style="--i:2"></span>
+  <span class="band band--timber" style="--i:3"></span>
+  <span class="band band--pond" style="--i:4"></span>
+  <span class="band band--leaf" style="--i:5"></span>
+  <span class="band band--soft" style="--i:6"></span>
+  <span class="band band--photo" style="--i:7"><img src="img/sklad.webp" width="1280" height="997" alt=""></span>
+ </div>
+</section>
+
+<section class="sec" id="katalog" aria-labelledby="katalog-title">
+ <div class="wrap">
+  <span class="eyebrow">Katalog</span>
+  <h2 class="display-lg" id="katalog-title">Vyberte vybavení</h2>
+  <p class="mt-4 text-[15px] text-muted" id="dph"></p>
+  <div class="mt-8 flex flex-wrap gap-2" id="filtry" role="group" aria-label="Kategorie"></div>
+  <p class="mt-6 text-[15px] text-muted" id="pocet" role="status"></p>
+  <ul class="mt-4 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="produkty"></ul>
+  <p class="callout mt-8" id="vzorova" hidden>Ukázková nabídka: produkty, parametry a&nbsp;ceny jsou vzorové, obrázky ilustrační. Aktuální cenu a&nbsp;dostupnost potvrdíme na zálohové faktuře.</p>
+  <noscript><p class="callout">Pro zobrazení katalogu zapněte v&nbsp;prohlížeči JavaScript.</p></noscript>
+ </div>
+</section>
+
+<section class="sec sand" id="postup" aria-labelledby="postup-title">
+ <div class="wrap">
+  <span class="eyebrow reveal">Jak objednat</span>
+  <h2 class="display-lg reveal" id="postup-title">Od objednávky k&nbsp;dodání</h2>
+  <ol class="steps steps--4">
+   <li class="step reveal"><span class="k" aria-hidden="true">1</span><h3>Objednáte na IČO</h3><p>Vyberete produkt a&nbsp;počet kusů a&nbsp;vyplníte firemní údaje.</p></li>
+   <li class="step reveal" style="--d:.08s"><span class="k" aria-hidden="true">2</span><h3>Pošleme zálohovou fakturu</h3><p>Obratem ji najdete v&nbsp;e-mailu, který uvedete v&nbsp;objednávce.</p></li>
+   <li class="step reveal" style="--d:.16s"><span class="k" aria-hidden="true">3</span><h3>Zaplatíte převodem</h3><p>Zboží expedujeme z&nbsp;EU skladu ihned po připsání platby.</p></li>
+   <li class="step reveal" style="--d:.24s"><span class="k" aria-hidden="true">4</span><h3>Dovezeme do provozovny</h3><p>Do 3–5 pracovních dnů kamkoli v&nbsp;ČR, spolu s&nbsp;daňovým dokladem.</p></li>
+  </ol>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <section class="sec" id="faq" aria-labelledby="faq-title">
+  <div class="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+   <div>
+    <span class="eyebrow">Časté otázky</span>
+    <h2 class="display-lg" id="faq-title">B2B podmínky ve zkratce</h2>
+   </div>
+   <div class="faq__list">
+    <details class="faq__item" open><summary><h3>Jak rychle zboží dodáte?</h3><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a">Za 3–5 pracovních dnů přímo z&nbsp;EU skladu. Lhůta běží od připsání platby.</div></details>
+    <details class="faq__item"><summary><h3>Jak se platí?</h3><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a">Bankovním převodem na základě zálohové faktury.</div></details>
+    <details class="faq__item"><summary><h3>Jaká je záruka a&nbsp;jak reklamovat?</h3><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a">12 měsíců pro firmy. V&nbsp;případě závady stačí zaslat e-mailem krátké video či fotodokumentaci pro rychlé vyřízení (výměna dílu nebo kusu).</div></details>
+    <details class="faq__item" id="podminky"><summary><h3>Kdo může nakoupit a&nbsp;lze objednávku zrušit?</h3><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a">Prodáváme pouze podnikatelům s&nbsp;IČO. Objednávka je závazná a&nbsp;právo na odstoupení do 14 dnů, které mají spotřebitelé, se na nákup na IČO nevztahuje.</div></details>
+   </div>
+  </div>
+ </section>
+ <div class="surface-ink bg-ink py-12 text-on-ink">
+  <div class="wrap">
+   <img src="../assets/fasto-logo-white.svg" alt="FASTO s.r.o." width="185" height="32">
+   <div class="mt-8 grid gap-8 text-[15px] leading-6 md:grid-cols-3">
+    <p><b class="font-display" data-company="name"></b><br><span data-company="address"></span></p>
+    <p>IČO: <span data-company="ico"></span><br>DIČ: <span data-company="dic"></span><br><span id="dph-pata"></span></p>
+    <p class="topbar">Telefon: <span data-phone></span><br>E-mail: <span data-email></span><br>Prodej pouze na IČO</p>
+   </div>
+   <p class="topbar mt-10 text-[13px] leading-5 opacity-75"><span data-company="registry"></span> Foto skladu: <a href="https://commons.wikimedia.org/wiki/File:Modern_warehouse_with_pallet_rack_storage_system.jpg" rel="noopener">Axisadman, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener license">CC BY-SA 3.0</a>, oříznuto.</p>
+  </div>
+ </div>
+</footer>
+
+<dialog class="sheet" id="detail"></dialog>
+<dialog class="sheet" id="objednavka"></dialog>
+
+<script src="../shop/ui.js"></script>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+/* Shared shop layer for /b2b/ and /liberlife/. Loaded after ../styles.css (the Fasto design system).
+   Tailwind utilities are mapped to the Fasto tokens, so a site theme only has to change the tokens.
+   Build after changing classes in the HTML/JS:  cd shop && npm install && npm run build
+   Changing products, prices or texts needs no build. */
+@import "tailwindcss/theme.css" theme(reference);
+@import "tailwindcss/utilities.css" source(none);
+@source "../b2b";
+@source "../liberlife";
+@source "./ui.js";
+
+@theme reference inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-raised: var(--paper-raised);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--timber);
+  --color-accent-text: var(--timber-text);
+  --color-accent-soft: var(--timber-soft);
+  --font-display: "Poppins", "Century Gothic", system-ui, sans-serif;
+}
+
+.btn--cta{background:var(--cta);border-color:var(--cta);color:var(--on-cta)}
+.btn--cta::before{background:var(--ink)}
+.btn--cta:hover{border-color:var(--ink);color:var(--on-ink)}
+.btn:disabled{opacity:.6;cursor:progress}
+.header .btn{white-space:nowrap}
+.hero--shop .display{font-size:clamp(34px,3.9vw,56px);line-height:1.02;text-wrap:balance}
+.steps--4{grid-template-columns:1fr}
+
+[hidden]{display:none!important}
+
+/* Category filter */
+.chip{min-height:44px;padding:0 18px;border:2px solid var(--line-strong);border-radius:var(--radius-md);background:transparent;color:var(--ink);font:500 14px/20px var(--font-display);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.chip small{opacity:.7;font-size:12px;margin-left:4px}
+
+/* Product card */
+.card{position:relative;display:flex;flex-direction:column;background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.card__img{display:block;width:100%;padding:0;border:0;background:var(--sand);overflow:hidden;cursor:pointer;aspect-ratio:4/3}
+.card__img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.card:hover .card__img img{transform:scale(1.04)}
+.card__name{text-wrap:balance;padding:0;border:0;background:none;color:inherit;font:700 18px/25px var(--font-display);text-align:left;cursor:pointer}
+.card__name:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.bullets{list-style:none;padding:0;display:grid;gap:6px}
+.bullets li{position:relative;padding-left:20px;font-size:14px;line-height:21px;color:var(--ink-muted)}
+.bullets li::before{content:"";position:absolute;left:2px;top:6px;width:8px;height:9px;background:var(--timber);transform:skewX(var(--slant))}
+.price{font:italic 700 28px/1.1 var(--font-display);letter-spacing:-.02em;white-space:nowrap}
+.stock{display:flex;gap:8px;font-size:13px;line-height:19px;color:var(--leaf)}
+.stock::before{content:"";flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:currentColor}
+
+/* Dialogs */
+html:has(dialog[open]){overflow:hidden}
+.sheet{width:min(1040px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:0;border-radius:var(--radius-lg);background:var(--paper-raised);color:var(--ink);box-shadow:0 30px 80px rgba(10,20,35,.35);overflow:auto;overscroll-behavior:contain}
+.sheet::backdrop{background:rgba(10,20,35,.62)}
+.sheet[open]{animation:sheet .35s var(--ease)}
+@keyframes sheet{from{opacity:0;transform:translateY(24px)}}
+.sheet__close{position:absolute;top:12px;right:12px;z-index:3;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--line-strong);border-radius:var(--radius-md);background:var(--paper-raised);color:var(--ink);font:500 24px/1 var(--font-display);cursor:pointer}
+.sheet__close:hover{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.sheet h2{font:italic 700 clamp(26px,3.2vw,38px)/1.08 var(--font-display);letter-spacing:-.02em}
+.sheet h3{font:700 17px/24px var(--font-display)}
+.specs{width:100%;border-collapse:collapse;font-size:15px;line-height:22px}
+.specs th,.specs td{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.specs th{width:46%;padding-right:16px;font-weight:400;color:var(--ink-muted)}
+.specs td{font-weight:500;font-family:var(--font-display);overflow-wrap:anywhere}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.legend{font:500 14px/20px var(--font-display);padding:0}
+.field input,.field textarea,.qty input{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line-strong);border-radius:var(--radius-md);background:var(--paper-raised);color:var(--ink);font:400 16px/24px var(--font-sans)}
+.field textarea{min-height:88px;resize:vertical}
+.field input:focus-visible,.field textarea:focus-visible,.qty input:focus-visible,.search input:focus-visible,summary:focus-visible,.check input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.field [aria-invalid="true"]{border-color:var(--danger)}
+.hint{font-size:13px;line-height:19px;color:var(--ink-muted)}
+.err{font-size:13px;line-height:19px;color:var(--danger);font-weight:700}
+.err:empty{display:none}
+.check{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;font-size:14px;line-height:22px;cursor:pointer}
+.check input{width:24px;height:24px;margin:0;accent-color:var(--cta)}
+.option{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:12px 14px;border:2px solid var(--line);border-radius:var(--radius-md);font-size:14px;line-height:22px;cursor:pointer}
+.option input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--cta)}
+.option:has(input:checked){border-color:var(--ink)}
+.option:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.option b{display:block;font-family:var(--font-display);font-weight:500}
+fieldset{min-width:0;margin:0;padding:0;border:0}
+.qty{display:inline-grid;grid-template-columns:48px 72px 48px}
+.qty input{border-radius:0;border-inline-width:0;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.qty input::-webkit-inner-spin-button{display:none}
+.qty button{border:2px solid var(--line-strong);background:var(--sand);color:var(--ink);font:500 20px/1 var(--font-display);cursor:pointer}
+.qty button:first-child{border-radius:var(--radius-md) 0 0 var(--radius-md)}
+.qty button:last-child{border-radius:0 var(--radius-md) var(--radius-md) 0}
+.trap{position:absolute;left:-9999px}
+.callout{padding:16px 20px;border-left:3px solid var(--timber);background:var(--sand);font-size:14px;line-height:22px}
+.callout--warn{border-color:var(--danger)}
+
+/* Search */
+.search{position:relative;flex:1;max-width:380px}
+.search input{width:100%;min-height:44px;padding:0 14px 0 42px;border:2px solid var(--line-strong);border-radius:var(--radius-md);background:var(--paper-raised);color:var(--ink);font:400 16px/24px var(--font-sans)}
+.search svg{position:absolute;left:14px;top:13px;pointer-events:none}
+
+/* Quick contact */
+.quick{position:relative}
+.quick summary{list-style:none}
+.quick summary::-webkit-details-marker{display:none}
+.quick__box{position:absolute;right:0;top:calc(100% + 10px);z-index:5;width:min(320px,calc(100vw - 32px));padding:20px;background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+
+@media (min-width:640px){.steps--4{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.steps--4{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:639px){
+  .sheet{width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}
+  .header--shop .menu-btn,.header--shop .quick .btn{padding:0 12px}
+  .header--shop .header__in{gap:8px}
+}
+@media (max-width:1099px){
+  .header--shop .header__in{flex-wrap:wrap}
+  .header--shop .search{order:5;flex:1 0 100%;max-width:none;margin-bottom:12px}
+}

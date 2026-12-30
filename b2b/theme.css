@@ -1,0 +1,16 @@
+/* FASTO B2B: the Fasto design system in industrial navy and orange */
+:root{
+  --paper:#f7f9fb;--paper-raised:#ffffff;--sand:#e8edf2;--ink:#16263a;--on-ink:#ffffff;--ink-muted:#4b5c6e;
+  --line:#d3dbe3;--line-strong:#7b8a9a;
+  --timber:#e8762c;--on-timber:#16263a;--timber-text:#b3470c;--timber-soft:#fbe0cd;
+  --pond:#31506f;--on-pond:#ffffff;--pond-soft:#d9e4ee;
+  --leaf:#3b6a44;--on-leaf:#ffffff;--leaf-soft:#dce9de;
+  --danger:#b0301f;--on-danger:#ffffff;--cta:#c24c0c;--on-cta:#ffffff;
+  --shadow-sm:0 1px 2px rgba(22,38,58,.1);--shadow-md:0 12px 30px rgba(22,38,58,.16);
+}
+html{scroll-padding-top:88px}
+.band--leaf{background:#7b8a9a}
+.topbar a{color:inherit}
+.topbar__badge{background:var(--timber);color:var(--ink);font:700 13px/20px var(--font-display);padding:4px 14px;transform:skewX(var(--slant))}
+.topbar__badge span{display:block;transform:skewX(14.5deg)}
+@media (max-width:1099px){html{scroll-padding-top:136px}}

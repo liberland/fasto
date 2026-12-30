@@ -1,0 +1,7 @@
+{
+  "name": "fasto-shop-css",
+  "private": true,
+  "description": "Builds shop.css (Tailwind utilities on Fasto tokens) for /b2b/ and /liberlife/",
+  "scripts": { "build": "tailwindcss -i shop.src.css -o shop.css --minify" },
+  "devDependencies": { "@tailwindcss/cli": "^4.3.5", "tailwindcss": "^4.3.5" }
+}

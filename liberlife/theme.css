@@ -1,0 +1,41 @@
+/* LiberLife: the Fasto design system in deep navy, copper and a red-light accent */
+:root{
+  --paper:#ffffff;--paper-raised:#ffffff;--sand:#f4f1ed;--ink:#10203a;--on-ink:#ffffff;--ink-muted:#55617a;
+  --line:#e2ddd6;--line-strong:#8b8a92;
+  --timber:#c17a43;--on-timber:#10203a;--timber-text:#8f4f20;--timber-soft:#f4e1d0;
+  --pond:#2b4a7a;--on-pond:#ffffff;--pond-soft:#dde5f1;
+  --leaf:#2f6650;--on-leaf:#ffffff;--leaf-soft:#dcebe4;
+  --glow:#d63a2b;--glow-soft:#fbdeda;
+  --danger:#b0301f;--on-danger:#ffffff;--cta:#8f4f20;--on-cta:#ffffff;
+  --shadow-sm:0 1px 2px rgba(16,32,58,.1);--shadow-md:0 16px 40px rgba(16,32,58,.16);
+}
+.tag--glow{background:var(--glow-soft);color:#a3261a}
+.brand{font:italic 700 25px/1 var(--font-display);letter-spacing:-.03em}
+
+/* Night hero: stripes in white, copper and red light */
+.hero{background:var(--ink);color:var(--on-ink)}
+.hero .eyebrow{color:#e7b78d}
+.hero .lead{color:#c9d2e2}
+.hero .btn--ghost{border-color:#8595b3;color:#fff}
+.hero .btn--ghost:hover{color:var(--ink)}
+.hero .btn--ghost::before{background:#fff}
+.hero .btn--cta{background:var(--timber);border-color:var(--timber);color:var(--ink)}
+.hero .btn--cta::before{background:#fff}
+.hero .btn--cta:hover{border-color:#fff;color:var(--ink)}
+.band--ink{background:#fff}
+.band--pond{background:var(--glow)}
+.band--leaf{background:#2b4a7a}
+.band--photo img{object-position:14% 50%}
+
+/* Country switch */
+.countries{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:var(--radius-md)}
+.country{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:500 14px/20px var(--font-display);cursor:pointer}
+.country img{display:block;width:21px;height:14px;object-fit:cover;box-shadow:0 0 0 1px rgba(16,32,58,.15)}
+.country:hover{background:var(--sand)}
+.country[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.promises li{border-top-color:var(--timber)}
+.promises{grid-template-columns:1fr}
+@media (min-width:640px){.promises{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:480px){.country{padding:0 8px;gap:5px}.brand{font-size:21px}.header__in{gap:8px}.nav{gap:6px}.menu-btn{padding:0 10px}}
+.footer-links a{color:inherit}
+@media (max-width:359px){.country img{display:none}}
