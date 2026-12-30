@@ -3,7 +3,7 @@
    countries      prodávající, měna a kontakty pro CZ / HR / RS
    products       sortiment; ceny v CZK a EUR, texty ve třech jazycích
    translations   všechny ostatní texty webu
-   Údaje v [hranatých závorkách] jsou zástupné – nahraďte je skutečnými.
+   Prázdný telefon nebo e-mail se na webu nezobrazí.
    ===================================================================== */
 
 const config = {
@@ -24,17 +24,18 @@ const countries = {
     lang: 'cs', locale: 'cs-CZ', currency: 'CZK', flag: 'cz', timeZone: 'Europe/Prague',
     seller: {
       name: 'FASTO s.r.o.', address: 'Loretánské náměstí 109/3, 118 00 Praha 1, Česká republika',
-      idLabel: 'IČO', id: '252 65 474', vatLabel: 'DIČ', vat: '[CZXXXXXXXX]',
-      phone: '+420 608 131 130', email: '[info-cz@domena.cz]',
+      idLabel: 'IČO', id: '252 65 474', vatLabel: 'DIČ', vat: 'CZ25265474',
+      phone: '+420 608 131 130', email: '',
     },
     companyId: { label: 'IČO', digits: 8 },
   },
   hr: {
     lang: 'hr', locale: 'hr-HR', currency: 'EUR', flag: 'hr', timeZone: 'Europe/Zagreb',
     seller: {
-      name: 'Freedom Square d.o.o.', address: 'Trg Slobode 2, 31306 Batina, Hrvatska',
-      idLabel: 'OIB', id: '[XXXXXXXXXXX]', vatLabel: 'PDV ID', vat: '[HRXXXXXXXXXXX]',
-      phone: '[+385 XX XXX XXXX]', email: '[info-hr@domena.hr]',
+      name: 'FASTO s.r.o.', address: 'Loretánské náměstí 109/3, 118 00 Prag 1, Češka',
+      store: 'Prodavaonica: Trg slobode 2, 31300 Batina, Hrvatska',
+      idLabel: 'OIB', id: '05012307694', vatLabel: 'PDV ID', vat: 'HR05012307694',
+      phone: '+420 608 131 130', email: '',
     },
     companyId: { label: 'OIB', digits: 11 },
   },
@@ -42,9 +43,9 @@ const countries = {
     lang: 'sr-Latn', locale: 'sr-Latn-RS', currency: 'EUR', flag: 'rs', timeZone: 'Europe/Belgrade',
     showRsd: true,
     seller: {
-      name: 'Liberland Group d.o.o.', address: 'Srbija',
-      idLabel: 'PIB', id: '[XXXXXXXXX]', vatLabel: 'Matični broj', vat: '[XXXXXXXX]',
-      phone: '[+381 XX XXX XXXX]', email: '[info-rs@domena.rs]',
+      name: 'Liberland Group d.o.o.', address: 'Čitaonička 3, 25000 Sombor, Srbija',
+      idLabel: 'PIB', id: '111215384', vatLabel: 'Matični broj', vat: '21443298',
+      phone: '', email: '',
     },
     companyId: { label: 'PIB', digits: 9 },
   },
@@ -225,7 +226,7 @@ const translations = {
     heroTitle: 'Longevity tehnologije nove generacije za vaš dom i wellness.',
     heroLead: 'Hiperbarične komore, red light paneli, ledene kade i saune po pristupačnim cijenama. Uvozimo izravno od proizvođača i brinemo se o vama u Hrvatskoj, Češkoj i Srbiji.',
     heroCta: 'Pogledajte opremu', heroCta2: 'Kako naručiti',
-    promises: [['Izravan uvoz', 'Bez nepotrebnih posrednika, od proizvođača do vas.'], ['Jamstvo', 'Za uređaj odgovara prodavatelj izravno u vašoj državi.'], ['Lokalna podrška', 'Pomažemo pri odabiru i instalaciji u CZ, HR i RS.']],
+    promises: [['Izravan uvoz', 'Bez nepotrebnih posrednika, od proizvođača do vas.'], ['Jamstvo', 'Za uređaj odgovara FASTO s.r.o., s prodavaonicom u Batini.'], ['Lokalna podrška', 'Pomažemo pri odabiru i instalaciji u CZ, HR i RS.']],
     catalogEyebrow: 'Katalog', catalogTitle: 'Oprema za dom i studio', filterLabel: 'Kategorije', all: 'Sve',
     count: n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'proizvod' : 'proizvoda'}`,
     sample: 'Ogledna ponuda: proizvodi, parametri i cijene su primjeri, a slike ilustrativne. Konačnu cijenu potvrđujemo u ponudi.',

@@ -15,6 +15,7 @@
   document.querySelectorAll('[data-company]').forEach(el => { el.textContent = company[el.dataset.company]; });
   document.querySelectorAll('[data-phone]').forEach(el => { el.innerHTML = tel(company.phone); });
   document.querySelectorAll('[data-email]').forEach(el => { el.innerHTML = mail(company.email); });
+  document.querySelectorAll('[data-email-row]').forEach(el => { el.hidden = !company.email; });
   $('dph').textContent = vat.payer ? vat.textPayer : vat.textNonPayer;
   $('dph-pata').textContent = vat.payer ? 'Plátce DPH' : 'Neplátce DPH';
   $('vzorova').hidden = !config.sampleData;

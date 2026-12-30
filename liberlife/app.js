@@ -50,7 +50,7 @@
     $('sliby').innerHTML = x.promises.map(([a, b]) => `<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');
     $('kroky').innerHTML = x.steps.map(([a, b], i) => `<li class="step in"><span class="k" aria-hidden="true">${i + 1}</span><h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join('');
     $('otazky').innerHTML = x.faq.map(([q, a], i) => `<details class="faq__item"${i ? '' : ' open'}><summary><h3>${esc(q)}</h3><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a">${esc(a)}</div></details>`).join('');
-    $('prodavajici').innerHTML = `<b class="font-display text-[18px]">${esc(s.name)}</b><br>${esc(s.address)}<br>${s.idLabel}: ${esc(s.id)} · ${s.vatLabel}: ${esc(s.vat)}<br>${x.phone}: ${tel(s.phone)}<br>${x.email}: ${mail(s.email)}`;
+    $('prodavajici').innerHTML = `<b class="font-display text-[18px]">${esc(s.name)}</b><br>${esc(s.address)}${s.store ? `<br>${esc(s.store)}` : ''}<br>${s.idLabel}: ${esc(s.id)} · ${s.vatLabel}: ${esc(s.vat)}${s.phone ? `<br>${x.phone}: ${tel(s.phone)}` : ''}${s.email ? `<br>${x.email}: ${mail(s.email)}` : ''}`;
     renderCatalog();
   }
 
@@ -115,7 +115,7 @@
           <div class="mt-2">${priceHtml(p)}</div>
           <p class="mt-1 text-[13px] leading-5 text-muted">${esc(x.priceNote)} ${esc(x.rsdNote)}</p>
           <div class="mt-5 border-0 border-t border-solid border-line pt-4 text-[14px] leading-[22px]">
-            <span class="text-muted">${esc(x.sellerLabel)}</span><br><b class="font-display text-[16px]">${esc(s.name)}</b><br>${esc(s.address)}
+            <span class="text-muted">${esc(x.sellerLabel)}</span><br><b class="font-display text-[16px]">${esc(s.name)}</b><br>${esc(s.address)}${s.store ? `<br>${esc(s.store)}` : ''}<br>${s.idLabel}: ${esc(s.id)}
           </div>
         </div>
         <div class="p-5 md:p-8">
