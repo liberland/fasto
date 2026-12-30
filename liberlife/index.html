@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="cs" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiberLife – longevity a wellness vybavení</title>
+<meta name="description" content="Hyperbarické komory, red light panely, ochlazovací vany a sauny pro domov a wellness. Přímý dovoz, záruka a podpora v Česku, Chorvatsku a Srbsku.">
+<!-- Po doplnění ostrých produktů, cen a kontaktů následující řádek smažte, aby web našly vyhledávače. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10203a">
+<link rel="canonical" href="https://fasto.ll.land/liberlife/">
+<link rel="icon" href="../assets/fasto-stripes-charcoal.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/poppins-700-italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../shop/shop.css">
+<link rel="stylesheet" href="theme.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<!-- Texty s atributem data-t doplňuje app.js z data.js podle zvolené země. -->
+<a class="skip" href="#obsah" data-t="skip">Přeskočit na obsah</a>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="header">
+ <div class="wrap header__in">
+  <a class="flex items-center gap-2 text-ink no-underline" href="#obsah" aria-label="LiberLife">
+   <img class="max-[400px]:hidden" src="../assets/fasto-stripes-charcoal.svg" alt="" width="19" height="24">
+   <span class="brand">LiberLife</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Hlavní">
+   <ul class="nav__links" id="menu">
+    <li><a class="nav__link" href="#katalog" data-t="navCatalog">Katalog</a></li>
+    <li><a class="nav__link" href="#postup" data-t="navProcess">Jak to probíhá</a></li>
+    <li><a class="nav__link" href="#faq" data-t="navFaq">Časté otázky</a></li>
+   </ul>
+   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-t="menu">Menu</button>
+   <div class="countries" id="zeme" role="group" aria-label="Země a jazyk"></div>
+  </nav>
+ </div>
+</header>
+
+<main id="obsah">
+
+<section class="hero hero--shop" aria-labelledby="hero-title">
+ <div class="hero__text">
+  <span class="eyebrow hero__fade" data-t="heroEyebrow">Longevity a regenerace</span>
+  <h1 class="display mt-6 hero__fade" id="hero-title" data-t="heroTitle">Longevity technologie nové generace přímo pro váš domov a wellness.</h1>
+  <p class="lead hero__fade" data-t="heroLead"></p>
+  <div class="hero__actions hero__fade">
+   <a class="btn btn--cta" href="#katalog"><span data-t="heroCta">Zobrazit vybavení</span> <span class="arr" aria-hidden="true">→</span></a>
+   <a class="btn btn--ghost" href="#postup" data-t="heroCta2">Jak to probíhá</a>
+  </div>
+ </div>
+ <div class="hero__art" aria-hidden="true">
+  <span class="band band--ink" style="--i:0"></span>
+  <span class="band band--ink" style="--i:1"></span>
+  <span class="band band--ink" style="--i:2"></span>
+  <span class="band band--timber" style="--i:3"></span>
+  <span class="band band--pond" style="--i:4"></span>
+  <span class="band band--leaf" style="--i:5"></span>
+  <span class="band band--soft" style="--i:6"></span>
+  <span class="band band--photo" style="--i:7"><img src="img/hero.svg" width="1600" height="1000" alt=""></span>
+ </div>
+</section>
+
+<section class="wrap py-10 md:py-14"><ul class="facts promises mt-0" id="sliby"></ul></section>
+
+<section class="sec pt-6" id="katalog" aria-labelledby="katalog-title">
+ <div class="wrap">
+  <span class="eyebrow" data-t="catalogEyebrow">Katalog</span>
+  <h2 class="display-lg" id="katalog-title" data-t="catalogTitle">Vybavení pro domov i studio</h2>
+  <p class="mt-4 max-w-[70ch] text-[15px] text-muted"><span data-t="priceNote"></span> <span data-t="rsdNote"></span></p>
+  <div class="mt-8 flex flex-wrap gap-2" id="filtry" role="group"></div>
+  <p class="mt-6 text-[15px] text-muted" id="pocet" role="status"></p>
+  <ul class="mt-4 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3" id="produkty"></ul>
+  <p class="callout mt-8" id="vzorova" data-t="sample" hidden></p>
+  <noscript><p class="callout">Pro zobrazení katalogu zapněte v&nbsp;prohlížeči JavaScript.</p></noscript>
+ </div>
+</section>
+
+<section class="sec sand" id="postup" aria-labelledby="postup-title">
+ <div class="wrap">
+  <h2 class="display-lg mt-0" id="postup-title" data-t="processTitle">Od poptávky k instalaci</h2>
+  <ol class="steps steps--4" id="kroky"></ol>
+ </div>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="faq-title">
+ <div class="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+  <h2 class="display-lg mt-0" id="faq-title" data-t="faqTitle">Časté otázky</h2>
+  <div class="faq__list" id="otazky"></div>
+ </div>
+</section>
+
+</main>
+
+<footer class="surface-ink bg-ink py-14 text-on-ink">
+ <div class="wrap">
+  <div class="grid gap-10 md:grid-cols-2">
+   <div>
+    <p class="brand" aria-hidden="true">LiberLife</p>
+    <p class="mt-6 text-[14px] text-accent" data-t="footSeller"></p>
+    <address class="footer-links mt-1 text-[15px] leading-6 not-italic" id="prodavajici"></address>
+   </div>
+   <div class="max-w-[60ch]">
+    <h2 class="font-display text-[18px] font-bold leading-6" data-t="disclaimerTitle">Wellness, ne zdravotnictví</h2>
+    <p class="mt-2 text-[14px] leading-[22px] opacity-80" data-t="disclaimer"></p>
+   </div>
+  </div>
+ </div>
+</footer>
+
+<dialog class="sheet" id="detail"></dialog>
+<dialog class="sheet" id="poptavka"></dialog>
+
+<script src="../shop/ui.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>
