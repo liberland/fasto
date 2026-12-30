@@ -2,8 +2,14 @@
 """Generate the Fasto pages: index.html (cs), en/index.html and hr/index.html.
 
 One template, three translations. Edit the copy in T below, then run
-    python3 fasto/build.py
-and commit the generated HTML. There is no build step on deploy.
+    python3 build.py
+and commit the generated HTML. Both workflows also run it: deploy.yml before every
+deploy and fasto-news.yml after a change of the news.
+
+Reads:  the texts in this file, news/news.json, news/categories.json
+Writes: index.html, en/index.html, hr/index.html
+
+The numbered headings match the tree in README.md, "How the program works: build.py".
 """
 import html
 import json
@@ -14,9 +20,16 @@ HERE = Path(__file__).parent
 BASE = "https://fasto.ll.land/"
 PHONE = "+420 608 131 130"
 PHONE_HREF = "tel:+420608131130"
+# The number as shown on the page: it must not break across two lines.
+PHONE_HTML = PHONE.replace(" ", "&nbsp;")
+# These links go straight into href="…", so their "&" is already written as "&amp;".
 REGISTRY = "https://or.justice.cz/ias/ui/rejstrik-firma.vysledky?subjektId=119037&amp;typ=UPLNY"
 MAP_PRAHA = "https://mapy.cz/zakladni?q=Loret%C3%A1nsk%C3%A9%20n%C3%A1m%C4%9Bst%C3%AD%20109%2F3%2C%20Praha"
 MAP_BATINA = "https://www.google.com/maps/search/?api=1&amp;query=Trg%20slobode%202%2C%2031300%20Batina%2C%20Croatia"
+
+# ---------------------------------------------------------------------------
+# Texts: the languages and their translations
+# ---------------------------------------------------------------------------
 
 LANGS = [
     # code, path from BASE, og locale, flag file, flag label
@@ -389,16 +402,111 @@ T["hr"].update(
     boat_cta="Upit za plutajuću kuću",
 )
 
+# ---------------------------------------------------------------------------
+# Data shown on the pages besides the texts
+# ---------------------------------------------------------------------------
+
 # Our-work photos in assets/realizace: NN.webp (full) and NN-n.webp (grid thumbnail), with sizes.
+# The order is the order of the descriptions in t["real_alt"].
 WORKS = [(1600, 1200), (1200, 1600), (1600, 1200), (1600, 1197), (1122, 1500), (1122, 1500), (1600, 1200),
          (1600, 1200), (1197, 1600), (1600, 1200), (1600, 1197), (1122, 1500), (1197, 1600)]
 WORKS_SHOWN = 9  # the rest open from the lightbox
+# The width and height written for a thumbnail, as a part of the full size.
+WORKS_THUMB_SCALE = .45
 
-# Fixed non-breaking spaces after one-letter prepositions and conjunctions (Czech and Croatian typography).
+NEWS = json.loads((HERE / "news" / "news.json").read_text(encoding="utf-8"))
+CATEGORIES = json.loads((HERE / "news" / "categories.json").read_text(encoding="utf-8"))
+NEWS_PHOTOS_SHOWN = 5  # per news item; the rest open from the lightbox
+
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July",
+             "August", "September", "October", "November", "December"]
+# Map-pin icon in front of the place of a news item.
+PIN = ('<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" '
+       'd="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>')
+
+# ---------------------------------------------------------------------------
+# Shared helpers
+#
+# Names used by all render_* functions below:
+#   lang    language code of the page: "cs", "en" or "hr"
+#   t       texts of that language, already passed through nbsp()
+#   prefix  relative way from the page back to the site root: "" or "../"
+# Every render_* function returns HTML. In "--d:.08s" the number is the delay with
+# which a .reveal element slides in, so that neighbours appear one after another.
+# ---------------------------------------------------------------------------
+
+
+def strip_tags(s):
+    """Plain text of an HTML snippet: no tags, no entities, ordinary spaces."""
+    return html.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\xa0", " ").replace("  ", " ").strip()
+
+
+def attr(s):
+    """A text prepared for an HTML attribute or <title>, where tags are not allowed."""
+    return html.escape(strip_tags(s))
+
+
+def pick(field, lang):
+    """A translated field, falling back to Czech when a translation is empty."""
+    return (field.get(lang) or field.get("cs") or "").strip()
+
+
+def all_questions(t):
+    """Every FAQ entry as (question, answer), in the order shown on the page.
+
+    faq_extra is the question about formaldehyde. It is kept apart in the texts and
+    belongs right after the first question.
+    """
+    return [t["faq"][0], t["faq_extra"], *t["faq"][1:]]
+
+
+def render_numbered(items):
+    """Rows 01, 02, … of a numbered list; items are (heading, text)."""
+    return "\n".join(
+        f'   <li class="reveal" style="--d:{i * .08:.2f}s"><span class="n">0{i + 1}</span><div><b>{heading}</b>{text}</div></li>'
+        for i, (heading, text) in enumerate(items)
+    )
+
+
+def render_facts(items):
+    """Rows of a short fact list; items are (name, value)."""
+    return "\n".join(f"    <li><b>{name}</b>{value}</li>" for name, value in items)
+
+
+def render_links(ids, labels):
+    """Footer links to sections of this page: the first id gets the first label, and so on."""
+    return "\n".join(f'     <li><a href="#{i}">{label}</a></li>' for i, label in zip(ids, labels))
+
+
+def render_flags(lang, prefix):
+    """The language switch, used in the header and in the footer."""
+    flags = []
+    for code, path, _, flag_file, label in LANGS:
+        # An empty href would mean "this very address, including ?query"; "./" is the root page.
+        href = (prefix + path) or "./"
+        current = ' aria-current="true"' if code == lang else ""
+        flags.append(
+            f'<a class="flag" href="{href}" hreflang="{code}" lang="{code}" title="{label}"{current}>'
+            f'<img src="{prefix}assets/flags/{flag_file}.svg" width="24" height="16" alt="{label}"></a>'
+        )
+    return "".join(flags)
+
+
+# ---------------------------------------------------------------------------
+# 1. Prepare the texts
+# ---------------------------------------------------------------------------
+
+# One-letter prepositions and conjunctions must not stay at the end of a line (Czech and
+# Croatian typography), so the space after them becomes a non-breaking one. The first part
+# of the pattern skips letters that belong to a longer word, an entity or a tag such as <a …>.
 NBSP_RE = re.compile(r"(?<![\w&;<])([ksvzouaiKSVZOUAI]) ")
 
 
 def nbsp(value, lang):
+    """Add the non-breaking spaces to a text, or to every text in a list or tuple.
+
+    English has no such rule, so English texts come back unchanged.
+    """
     if lang == "en":
         return value
     if isinstance(value, str):
@@ -408,21 +516,68 @@ def nbsp(value, lang):
     return value
 
 
-ACCENT = ' class="accent-timber"'
+# ---------------------------------------------------------------------------
+# 2. Page head: what search engines, social networks and the browser read
+# ---------------------------------------------------------------------------
 
 
-def attr(s):
-    return html.escape(strip_tags(s))
+def render_head(lang, t, url, locale, prefix):
+    """Everything from the doctype to </head>. url is the full address of this page."""
+    # 2.1 Links between the language versions, so that a search engine offers the right one.
+    # x-default is the version for everybody else: English.
+    alternates = "\n".join(
+        f'<link rel="alternate" hreflang="{code}" href="{BASE + path}">' for code, path, *_ in LANGS
+    ) + f'\n<link rel="alternate" hreflang="x-default" href="{BASE}en/">'
+    og_alt = "\n".join(
+        f'<meta property="og:locale:alternate" content="{other}">'
+        for code, _, other, *_ in LANGS if code != lang
+    )
 
-
-def strip_tags(s):
-    return html.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\xa0", " ").replace("  ", " ").strip()
+    # json_ld gets the original texts T[lang], not t: inside JSON an "&nbsp;" would be
+    # read literally.
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{attr(t["title"])}</title>
+<meta name="description" content="{attr(t["description"])}">
+<link rel="canonical" href="{url}">
+{alternates}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fasto">
+<meta property="og:title" content="{attr(t["title"])}">
+<meta property="og:description" content="{attr(t["description"])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}assets/zome-u-rybnika.webp">
+<meta property="og:image:alt" content="{attr(t["hero_alt"])}">
+<meta property="og:locale" content="{locale}">
+{og_alt}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1b1a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{prefix}assets/fasto-stripes-charcoal.svg" type="image/svg+xml">
+<link rel="preload" href="{prefix}fonts/poppins-700-italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{prefix}assets/zome-u-rybnika.webp" as="image">
+<link rel="stylesheet" href="{prefix}styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<script>{lang_redirect(lang, prefix)}</script>
+<script type="application/ld+json">
+{json_ld(lang, T[lang], url)}
+</script>
+</head>
+'''
 
 
 def json_ld(lang, t, url):
+    """2.2 Structured data for search engines: the company, the shop in Batina and the FAQ.
+
+    t are the original texts, without the non-breaking spaces.
+    """
     data = {
         "@context": "https://schema.org",
         "@graph": [
+            # The company, with its registered seat in Prague
             {
                 "@type": "HomeAndConstructionBusiness",
                 "@id": BASE + "#fasto",
@@ -449,6 +604,7 @@ def json_ld(lang, t, url):
                 "knowsAbout": [strip_tags(x) for x in t["strip"]],
                 "sameAs": ["https://or.justice.cz/ias/ui/rejstrik-firma.vysledky?subjektId=119037&typ=UPLNY"],
             },
+            # The furniture shop in Croatia
             {
                 "@type": "FurnitureStore",
                 "@id": BASE + "#batina",
@@ -464,277 +620,103 @@ def json_ld(lang, t, url):
                     "addressCountry": "HR",
                 },
             },
+            # The same questions and answers as in the FAQ section of the page
             {
                 "@type": "FAQPage",
                 "inLanguage": lang,
                 "mainEntity": [
                     {
                         "@type": "Question",
-                        "name": strip_tags(q),
-                        "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)},
+                        "name": strip_tags(question),
+                        "acceptedAnswer": {"@type": "Answer", "text": strip_tags(answer)},
                     }
-                    for q, a in [t["faq"][0], t["faq_extra"], *t["faq"][1:]]
+                    for question, answer in all_questions(t)
                 ],
             },
         ],
     }
+    # "</" inside a text could close the surrounding <script> element too early.
     return json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
 
 
-NEWS = json.loads((HERE / "news" / "news.json").read_text(encoding="utf-8"))
-CATEGORIES = json.loads((HERE / "news" / "categories.json").read_text(encoding="utf-8"))
-MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July",
-             "August", "September", "October", "November", "December"]
-PIN = ('<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" '
-       'd="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>')
-
-
-def fmt_date(iso, lang):
-    y, m, d = (int(x) for x in iso.split("-"))
-    if lang == "en":
-        return f"{d} {MONTHS_EN[m - 1]} {y}"
-    return f"{d}. {m}. {y}" + ("." if lang == "hr" else "")
-
-
-def pick(field, lang):
-    """A translated field, falling back to Czech when a translation is empty."""
-    return (field.get(lang) or field.get("cs") or "").strip()
-
-
-def render_news(lang, t, R):
-    items = sorted(NEWS.get("items", []), key=lambda i: i.get("date", ""), reverse=True)
-    if not items:
-        return ""
-    cards = []
-    for n, it in enumerate(items):
-        title = html.escape(pick(it["title"], lang))
-        paras = [html.escape(p.strip()) for p in pick(it.get("text", {}), lang).split("\n\n") if p.strip()]
-        text = "".join(f"<p>{nbsp(p.replace(chr(10), '<br>'), lang)}</p>" for p in paras)
-        cat = CATEGORIES.get(it.get("category"), CATEGORIES["obecne"])
-        loc = html.escape(it.get("location", "").strip())
-        imgs = it.get("images", [])
-        gallery = ""
-        if imgs:
-            shown = imgs[:5]
-            thumbs = []
-            for k, im in enumerate(shown):
-                alt = html.escape(im.get("alt", {}).get(lang) or f'{pick(it["title"], lang)} – {t["news_photo"]} {k + 1}')
-                more = len(imgs) - len(shown)
-                extra = f'<span class="news__more">+{more}</span>' if k == len(shown) - 1 and more > 0 else ""
-                thumbs.append(
-                    f'<button class="news__shot{" news__shot--main" if k == 0 else ""}" type="button" data-full="{R}{im["src"]}" data-alt="{alt}">'
-                    f'<img src="{R}{im["src"]}" width="{im.get("w", 1200)}" height="{im.get("h", 900)}" loading="lazy" alt="{alt}">{extra}</button>'
-                )
-            hidden = "".join(
-                f'<button class="news__shot" type="button" hidden data-full="{R}{im["src"]}" '
-                f'data-alt="{html.escape(pick(it["title"], lang))} – {t["news_photo"]} {k + 6}"></button>'
-                for k, im in enumerate(imgs[5:])
-            )
-            gallery = f'<div class="news__gallery" data-count="{len(shown)}">{"".join(thumbs)}{hidden}</div>'
-        meta = (f'<span class="tag tag--{cat["color"]}">{html.escape(cat[lang])}</span>'
-                f'<time datetime="{it["date"]}">{fmt_date(it["date"], lang)}</time>'
-                + (f'<span class="news__loc">{PIN}{loc}</span>' if loc else ""))
-        count = f'<p class="news__count">{len(imgs)} {t["news_photos"]}</p>' if len(imgs) > 1 else ""
-        cards.append(f'''   <article class="news__item reveal" id="novinka-{html.escape(it["id"])}" style="--d:{min(n, 3) * .08:.2f}s">
-    {gallery}
-    <div class="news__body">
-     <div class="news__meta">{meta}</div>
-     <h3 class="news__title">{nbsp(title, lang)}</h3>
-     <div class="news__text">{text}</div>
-     {count}
-    </div>
-   </article>''')
-    body = "\n".join(cards)
-    return f'''<section class="sec sand" id="novinky" aria-labelledby="novinky-title">
- <div class="wrap">
-  <span class="eyebrow reveal">{t["news_eyebrow"]}</span>
-  <h2 class="display-lg reveal" id="novinky-title" style="--d:.08s">{t["news_title"]}</h2>
-  <div class="news">
-{body}
-  </div>
- </div>
-</section>
-'''
-
-
-def render_works(t, R):
-    shots = []
-    for k, (w, h) in enumerate(WORKS):
-        n = f"{k + 1:02d}"
-        alt = t["real_alt"][k]
-        full = f"{R}assets/realizace/{n}.webp"
-        if k >= WORKS_SHOWN:
-            shots.append(f'    <button class="news__shot" type="button" hidden data-full="{full}" data-alt="{alt}"></button>')
-            continue
-        more = len(WORKS) - WORKS_SHOWN
-        extra = (f'<span class="news__more">+{more}<span class="visually-hidden"> {t["real_more"]}</span></span>'
-                 if k == WORKS_SHOWN - 1 and more > 0 else "")
-        shots.append(
-            f'    <button class="news__shot works__shot" type="button" data-full="{full}" data-alt="{alt}">'
-            f'<img src="{R}assets/realizace/{n}-n.webp" width="{round(w * .45)}" height="{round(h * .45)}" loading="lazy" alt="{alt}">{extra}</button>'
-        )
-    return "\n".join(shots)
-
-
-def lang_redirect(lang, R):
-    """Inline script: send first-time visitors to their language.
+def lang_redirect(lang, prefix):
+    """2.3 Inline script: send first-time visitors to their language.
 
     Czech time zone -> Czech, Croatian time zone -> Croatian, anywhere else -> English.
-    A language picked with the flags is remembered and wins. Crawlers and navigation
-    inside the site are never redirected, so every language stays indexable.
+    A language picked with the flags is remembered (by site.js) and wins. Crawlers and
+    navigation inside the site are never redirected, so every language stays indexable.
     Paths are relative, so the same files work at fasto.ll.land (domain root) and in
     a subfolder such as a local preview at /fasto/.
     """
-    root = R or "./"
+    root = prefix or "./"
     return (
+        # The outer try: whatever fails here, the visitor still gets the page.
         "(function(){try{"
-        f"var cur='{lang}',P={{cs:'{root}',en:'{R}en/',hr:'{R}hr/'}};"
+        f"var cur='{lang}',P={{cs:'{root}',en:'{prefix}en/',hr:'{prefix}hr/'}};"
+        # Stop for crawlers and preview tools
         "if(/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent))return;"
+        # Stop when the visitor came from another page of this site
         "var base=new URL(P.cs,location.href).href,r=document.referrer;if(r&&r.indexOf(base)===0)return;"
+        # The remembered language; reading localStorage fails when the browser blocks storage
         "var want=null;try{want=localStorage.getItem('fasto-lang')}catch(e){}"
+        # Nothing usable remembered: guess from the time zone
         "if(!P[want]){var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';"
         "want=tz==='Europe/Prague'?'cs':tz==='Europe/Zagreb'?'hr':'en'}"
+        # Go to the other language and keep ?query and #section of the address
         "if(want!==cur)location.replace(new URL(P[want],location.href).href.split('#')[0].split('?')[0]+location.search+location.hash)"
         "}catch(e){}})();"
     )
 
 
-def render(lang, path, locale):
-    t = {k: nbsp(v, lang) for k, v in T[lang].items()}
-    R = "../" * path.count("/")  # relative prefix back to /fasto/
-    url = BASE + path
-    home = "./" if not R else R
+# ---------------------------------------------------------------------------
+# 3. Header with the menu
+# ---------------------------------------------------------------------------
 
-    alternates = "\n".join(
-        f'<link rel="alternate" hreflang="{c}" href="{BASE + p}">' for c, p, *_ in LANGS
-    ) + f'\n<link rel="alternate" hreflang="x-default" href="{BASE}en/">'
-    og_alt = "\n".join(
-        f'<meta property="og:locale:alternate" content="{loc}">' for c, p, loc, *_ in LANGS if c != lang
-    )
 
-    def flag(c, p, flagfile, label):
-        href = (R + p) if (R + p) else "./"
-        cur = ' aria-current="true"' if c == lang else ""
-        return (f'<a class="flag" href="{href}" hreflang="{c}" lang="{c}" title="{label}"{cur}>'
-                f'<img src="{R}assets/flags/{flagfile}.svg" width="24" height="16" alt="{label}"></a>')
-
-    flags = "".join(flag(c, p, f, lbl) for c, p, _, f, lbl in LANGS)
+def render_header(lang, t, prefix):
+    """The bar at the top: logo, menu, language flags and the contact button."""
+    home = prefix or "./"
+    # Ids of the sections, in the order of the labels in t["nav"]
     nav_ids = ["nabytek", "skrine", "renovace", "realizace", "zomes", "prodejna", "novinky"]
     nav = "\n".join(
-        f'    <li><a class="nav__link" href="#{i}">{n}</a></li>' for i, n in zip(nav_ids, t["nav"])
+        f'    <li><a class="nav__link" href="#{i}">{label}</a></li>' for i, label in zip(nav_ids, t["nav"])
     )
-    last = len(t["h1"]) - 1
-    h1 = "\n".join(
-        f'   <span class="hero__line" style="--i:{i}"><span{ACCENT if i == last else ""}>{w}</span></span>'
-        for i, w in enumerate(t["h1"])
-    )
-    strip_colors = ["timber", "timber-soft", "pond", "leaf"]
-    strip_items = "".join(
-        f'<span class="strip__item">{s} <i style="background:var(--{c})"></i></span>'
-        for s, c in zip(t["strip"], strip_colors)
-    )
-    offer_meta = [("nabytek", "timber"), ("renovace", "pond"), ("zomes", "leaf")]
-    offers = "\n".join(
-        f'''   <li class="reveal" style="--d:{.05 + i * .1:.2f}s">
-    <a class="offer" href="#{href}" style="--bar:var(--{col})">
-     <div class="offer__head" aria-hidden="true"><span class="offer__num">0{i + 1}</span></div>
-     <div class="offer__body">
-      <span><span class="tag tag--{col}">{tag}</span></span>
-      <h3 class="offer__title">{title}</h3>
-      <p class="offer__text">{text}</p>
-      <span class="offer__more">{more} <span class="arr" aria-hidden="true">→</span></span>
-     </div>
-    </a>
-   </li>'''
-        for i, ((href, col), (tag, title, text, more)) in enumerate(zip(offer_meta, t["offers"]))
-    )
-
-    def numbered(items, cls=""):
-        return "\n".join(
-            f'   <li class="reveal" style="--d:{i * .08:.2f}s"><span class="n">0{i + 1}</span><div><b>{a}</b>{b}</div></li>'
-            for i, (a, b) in enumerate(items)
-        )
-
-    facts = "\n".join(f"    <li><b>{a}</b>{b}</li>" for a, b in t["z_facts"])
-    boat_facts = "\n".join(f"    <li><b>{a}</b>{b}</li>" for a, b in t["boat_facts"])
-    steps = "\n".join(
-        f'   <li class="step reveal" style="--d:{i * .12:.2f}s"><span class="k">0{i + 1}</span><h3>{a}</h3><p>{b}</p></li>'
-        for i, (a, b) in enumerate(t["steps"])
-    )
-    faq_items = [t["faq"][0], t["faq_extra"], *t["faq"][1:]]
-    faq = "\n".join(
-        f'''   <details class="faq__item reveal" style="--d:{i * .06:.2f}s"{" open" if i == 0 else ""}>
-    <summary><h3>{q}</h3><span class="faq__icon" aria-hidden="true"></span></summary>
-    <div class="faq__a"><p>{a}</p></div>
-   </details>'''
-        for i, (q, a) in enumerate(faq_items)
-    )
-    foot_offer_ids = ["nabytek", "skrine", "renovace", "zomes", "plovouci-dum"]
-    foot_offer = "\n".join(f'     <li><a href="#{i}">{n}</a></li>' for i, n in zip(foot_offer_ids, t["foot_links"]))
-    foot_company_ids = ["realizace", "postup", "prodejna", "faq"]
-    foot_company = "\n".join(f'     <li><a href="#{i}">{n}</a></li>' for i, n in zip(foot_company_ids, t["foot_company_links"]))
-    bullets = lambda items: "\n".join(f"     <li><b>{a}:</b> {b}</li>" for a, b in items)
-    tips = "\n".join(
-        f'   <li class="reveal" style="--d:{i * .08:.2f}s"><span class="n">0{i + 1}</span><b>{a}</b><p>{b}</p></li>'
-        for i, (a, b) in enumerate(t["tox_tips"])
-    )
-    phone = PHONE.replace(" ", "&nbsp;")
-
-    return f'''<!doctype html>
-<html lang="{lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{attr(t["title"])}</title>
-<meta name="description" content="{attr(t["description"])}">
-<link rel="canonical" href="{url}">
-{alternates}
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Fasto">
-<meta property="og:title" content="{attr(t["title"])}">
-<meta property="og:description" content="{attr(t["description"])}">
-<meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}assets/zome-u-rybnika.webp">
-<meta property="og:image:alt" content="{attr(t["hero_alt"])}">
-<meta property="og:locale" content="{locale}">
-{og_alt}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1b1a" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="{R}assets/fasto-stripes-charcoal.svg" type="image/svg+xml">
-<link rel="preload" href="{R}fonts/poppins-700-italic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="{R}assets/zome-u-rybnika.webp" as="image">
-<link rel="stylesheet" href="{R}styles.css">
-<script>document.documentElement.classList.add('js')</script>
-<script>{lang_redirect(lang, R)}</script>
-<script type="application/ld+json">
-{json_ld(lang, T[lang], url)}
-</script>
-</head>
-<body>
-<a class="skip" href="#obsah">{t["skip"]}</a>
-<div class="progress" aria-hidden="true"></div>
-
-<header class="header">
+    return f'''<header class="header">
  <div class="wrap header__in">
   <a class="logo" href="{home}" aria-label="{t["home"]}">
-   <img class="on-light" src="{R}assets/fasto-wordmark-charcoal.svg" alt="Fasto" width="116" height="24">
-   <img class="on-dark" src="{R}assets/fasto-wordmark-white.svg" alt="Fasto" width="116" height="24">
+   <img class="on-light" src="{prefix}assets/fasto-wordmark-charcoal.svg" alt="Fasto" width="116" height="24">
+   <img class="on-dark" src="{prefix}assets/fasto-wordmark-white.svg" alt="Fasto" width="116" height="24">
   </a>
   <nav class="nav" aria-label="{t["nav_label"]}">
    <ul class="nav__links" id="menu">
 {nav}
    </ul>
-   <div class="flags" role="group" aria-label="{t["lang_label"]}">{flags}</div>
+   <div class="flags" role="group" aria-label="{t["lang_label"]}">{render_flags(lang, prefix)}</div>
    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">{t["menu"]}</button>
    <a class="btn btn--sm nav__cta" href="#kontakt">{t["cta_short"]}</a>
   </nav>
  </div>
 </header>
+'''
 
-<main id="obsah">
 
-<section class="hero" aria-labelledby="hero-title">
+# ---------------------------------------------------------------------------
+# 4. Sections, in the order they stand on the page
+# ---------------------------------------------------------------------------
+
+# 4.1 Introduction
+
+
+def render_hero(t, prefix):
+    """The opening screen: headline, two buttons and the slanted stripes with a photo."""
+    # The last line of the headline is the point of it ("toxický."), so it gets the accent colour.
+    accent = ' class="accent-timber"'
+    last = len(t["h1"]) - 1
+    h1 = "\n".join(
+        f'   <span class="hero__line" style="--i:{i}"><span{accent if i == last else ""}>{line}</span></span>'
+        for i, line in enumerate(t["h1"])
+    )
+    return f'''<section class="hero" aria-labelledby="hero-title">
  <div class="hero__text">
   <span class="eyebrow hero__fade">{t["eyebrow"]}</span>
   <h1 class="display" id="hero-title" style="margin-top:24px">
@@ -754,15 +736,45 @@ def render(lang, path, locale):
   <span class="band band--pond" style="--i:4"></span>
   <span class="band band--leaf" style="--i:5"></span>
   <span class="band band--soft" style="--i:6"></span>
-  <span class="band band--photo" style="--i:7"><img src="{R}assets/zome-u-rybnika.webp" width="1084" height="941" alt=""></span>
+  <span class="band band--photo" style="--i:7"><img src="{prefix}assets/zome-u-rybnika.webp" width="1084" height="941" alt=""></span>
  </div>
 </section>
+'''
 
-<div class="strip" aria-hidden="true">
+
+def render_strip(t):
+    """The running strip with what Fasto does."""
+    colors = ["timber", "timber-soft", "pond", "leaf"]
+    strip_items = "".join(
+        f'<span class="strip__item">{text} <i style="background:var(--{color})"></i></span>'
+        for text, color in zip(t["strip"], colors)
+    )
+    # The items are there twice, so that the end of the loop joins its beginning without a gap.
+    return f'''<div class="strip" aria-hidden="true">
  <div class="strip__track">{strip_items}{strip_items}</div>
 </div>
+'''
 
-<section class="sec" id="nabidka" aria-labelledby="nabidka-title">
+
+def render_offers(t):
+    """Three cards with the main offers; each leads to its section below."""
+    # Target section and colour of each card, in the order of t["offers"]
+    targets = [("nabytek", "timber"), ("renovace", "pond"), ("zomes", "leaf")]
+    offers = "\n".join(
+        f'''   <li class="reveal" style="--d:{.05 + i * .1:.2f}s">
+    <a class="offer" href="#{href}" style="--bar:var(--{color})">
+     <div class="offer__head" aria-hidden="true"><span class="offer__num">0{i + 1}</span></div>
+     <div class="offer__body">
+      <span><span class="tag tag--{color}">{tag}</span></span>
+      <h3 class="offer__title">{title}</h3>
+      <p class="offer__text">{text}</p>
+      <span class="offer__more">{more} <span class="arr" aria-hidden="true">→</span></span>
+     </div>
+    </a>
+   </li>'''
+        for i, ((href, color), (tag, title, text, more)) in enumerate(zip(targets, t["offers"]))
+    )
+    return f'''<section class="sec" id="nabidka" aria-labelledby="nabidka-title">
  <div class="wrap">
   <span class="eyebrow reveal">{t["offers_eyebrow"]}</span>
   <h2 class="display-lg reveal" id="nabidka-title" style="--d:.08s">{t["offers_title"]}</h2>
@@ -771,8 +783,15 @@ def render(lang, path, locale):
   </ul>
  </div>
 </section>
+'''
 
-<section class="sec sand" id="nabytek" aria-labelledby="nabytek-title">
+
+# 4.2 What Fasto makes
+
+
+def render_furniture(t):
+    """Furniture that is not toxic, and what it is made of."""
+    return f'''<section class="sec sand" id="nabytek" aria-labelledby="nabytek-title">
  <div class="wrap two">
   <div class="sticky">
    <span class="eyebrow reveal">{t["mat_eyebrow"]}</span>
@@ -781,12 +800,25 @@ def render(lang, path, locale):
    <p class="note reveal" style="--d:.24s">{t["mat_note"]}</p>
   </div>
   <ol class="list">
-{numbered(t["mat_list"])}
+{render_numbered(t["mat_list"])}
   </ol>
  </div>
 </section>
+'''
 
-<section class="sec tox surface-ink" id="formaldehyd" aria-labelledby="tox-title">
+
+def render_effects(items):
+    """Rows "name: description" of one card with health effects."""
+    return "\n".join(f"     <li><b>{name}:</b> {text}</li>" for name, text in items)
+
+
+def render_formaldehyde(t):
+    """Why formaldehyde is toxic: short-term and long-term effects, tips and the source."""
+    tips = "\n".join(
+        f'   <li class="reveal" style="--d:{i * .08:.2f}s"><span class="n">0{i + 1}</span><b>{heading}</b><p>{text}</p></li>'
+        for i, (heading, text) in enumerate(t["tox_tips"])
+    )
+    return f'''<section class="sec tox surface-ink" id="formaldehyd" aria-labelledby="tox-title">
  <div class="wrap">
   <span class="eyebrow reveal">{t["tox_eyebrow"]}</span>
   <h2 class="display-lg reveal" id="tox-title" style="--d:.08s">{t["tox_title"]}</h2>
@@ -796,14 +828,14 @@ def render(lang, path, locale):
     <span class="tag tag--timber">{t["tox_short_tag"]}</span>
     <h3>{t["tox_short_title"]}</h3>
     <ul class="tox__list">
-{bullets(t["tox_short"])}
+{render_effects(t["tox_short"])}
     </ul>
    </article>
    <article class="tox__card reveal" style="--d:.2s">
     <span class="tag tag--danger">{t["tox_long_tag"]}</span>
     <h3>{t["tox_long_title"]}</h3>
     <ul class="tox__list">
-{bullets(t["tox_long"])}
+{render_effects(t["tox_long"])}
     </ul>
    </article>
   </div>
@@ -818,8 +850,12 @@ def render(lang, path, locale):
   </div>
  </div>
 </section>
+'''
 
-<section class="sec skrine" id="skrine" aria-labelledby="skrine-title">
+
+def render_wardrobes(t):
+    """Fitted wardrobes without chipboard."""
+    return f'''<section class="sec skrine" id="skrine" aria-labelledby="skrine-title">
  <div class="skrine__bg" aria-hidden="true"></div>
  <div class="wrap two">
   <div class="sticky">
@@ -829,12 +865,16 @@ def render(lang, path, locale):
    <div class="reveal" style="--d:.24s;margin-top:32px"><a class="btn" href="#kontakt">{t["sk_cta"]} <span class="arr" aria-hidden="true">→</span></a></div>
   </div>
   <ol class="list">
-{numbered(t["sk_list"])}
+{render_numbered(t["sk_list"])}
   </ol>
  </div>
 </section>
+'''
 
-<section class="sec sand" id="renovace" aria-labelledby="renovace-title">
+
+def render_renovation(t):
+    """Renovation of flats and houses."""
+    return f'''<section class="sec sand" id="renovace" aria-labelledby="renovace-title">
  <div class="wrap two">
   <div class="sticky">
    <span class="eyebrow reveal">{t["ren_eyebrow"]}</span>
@@ -842,26 +882,60 @@ def render(lang, path, locale):
    <p class="lead reveal" style="--d:.16s">{t["ren_lead"]}</p>
   </div>
   <ol class="list list--pond">
-{numbered(t["ren_list"])}
+{render_numbered(t["ren_list"])}
   </ol>
  </div>
 </section>
+'''
 
-<section class="sec works" id="realizace" aria-labelledby="realizace-title">
+
+def render_works(t, prefix):
+    """Photos of finished work."""
+    return f'''<section class="sec works" id="realizace" aria-labelledby="realizace-title">
  <div class="wrap">
   <span class="eyebrow reveal">{t["real_eyebrow"]}</span>
   <h2 class="display-lg reveal" id="realizace-title" style="--d:.08s">{t["real_title"]}</h2>
   <p class="lead reveal" style="--d:.16s">{t["real_lead"]}</p>
   <div class="news__gallery works__grid reveal" style="--d:.24s">
-{render_works(t, R)}
+{render_work_photos(t, prefix)}
   </div>
  </div>
 </section>
+'''
 
-<section class="sec zomes" id="zomes" aria-labelledby="zomes-title">
+
+def render_work_photos(t, prefix):
+    """Buttons of the photo grid; site.js opens the full photo in the lightbox.
+
+    The first WORKS_SHOWN have a thumbnail. The rest are hidden buttons, so that the
+    lightbox can go on to them; the last thumbnail says how many there are.
+    """
+    remaining = len(WORKS) - WORKS_SHOWN
+    shots = []
+    for k, (width, height) in enumerate(WORKS):
+        number = f"{k + 1:02d}"
+        alt = t["real_alt"][k]
+        full = f"{prefix}assets/realizace/{number}.webp"
+        if k >= WORKS_SHOWN:
+            shots.append(f'    <button class="news__shot" type="button" hidden data-full="{full}" data-alt="{alt}"></button>')
+            continue
+        more = ""
+        if k == WORKS_SHOWN - 1 and remaining > 0:
+            more = f'<span class="news__more">+{remaining}<span class="visually-hidden"> {t["real_more"]}</span></span>'
+        shots.append(
+            f'    <button class="news__shot works__shot" type="button" data-full="{full}" data-alt="{alt}">'
+            f'<img src="{prefix}assets/realizace/{number}-n.webp" width="{round(width * WORKS_THUMB_SCALE)}" '
+            f'height="{round(height * WORKS_THUMB_SCALE)}" loading="lazy" alt="{alt}">{more}</button>'
+        )
+    return "\n".join(shots)
+
+
+def render_zomes(t, prefix):
+    """Zomes: wooden domes, with a sample floor plan."""
+    return f'''<section class="sec zomes" id="zomes" aria-labelledby="zomes-title">
  <div class="wrap two">
   <figure class="reveal">
-   <div class="zomes__img"><img src="{R}assets/zome-u-rybnika.webp" width="1084" height="941" loading="lazy" alt="{t["z_alt"]}"></div>
+   <div class="zomes__img"><img src="{prefix}assets/zome-u-rybnika.webp" width="1084" height="941" loading="lazy" alt="{t["z_alt"]}"></div>
    <figcaption>{t["z_caption"]}</figcaption>
   </figure>
   <div>
@@ -869,10 +943,10 @@ def render(lang, path, locale):
    <h2 class="display-lg reveal" id="zomes-title" style="--d:.08s">{t["z_title"]}</h2>
    <p class="lead reveal" style="--d:.16s">{t["z_lead"]}</p>
    <ul class="facts reveal" style="--d:.24s">
-{facts}
+{render_facts(t["z_facts"])}
    </ul>
    <div class="plan reveal" style="--d:.32s">
-    <img src="{R}assets/masterplan-apatin.webp" width="356" height="494" loading="lazy" alt="{t["z_plan_alt"]}">
+    <img src="{prefix}assets/masterplan-apatin.webp" width="356" height="494" loading="lazy" alt="{t["z_plan_alt"]}">
     <div>
      <span class="tag tag--leaf">{t["offers"][2][0]}</span>
      <h3 class="h3" style="margin-top:12px">{t["z_plan_title"]}</h3>
@@ -882,33 +956,48 @@ def render(lang, path, locale):
   </div>
  </div>
 </section>
+'''
 
-<section class="sec boat" id="plovouci-dum" aria-labelledby="boat-title">
+
+def render_floating_house(t, prefix):
+    """The floating house: facts, picture and floor plan."""
+    return f'''<section class="sec boat" id="plovouci-dum" aria-labelledby="boat-title">
  <div class="wrap two">
   <div>
    <span class="eyebrow reveal">{t["boat_eyebrow"]}</span>
    <h2 class="display-lg reveal" id="boat-title" style="--d:.08s">{t["boat_title"]}</h2>
    <p class="lead reveal" style="--d:.16s">{t["boat_lead"]}</p>
    <ul class="facts facts--pond reveal" style="--d:.24s">
-{boat_facts}
+{render_facts(t["boat_facts"])}
    </ul>
    <p class="boat__rooms reveal" style="--d:.28s">{t["boat_rooms"]}</p>
    <div class="reveal" style="--d:.32s;margin-top:32px"><a class="btn" href="#kontakt">{t["boat_cta"]} <span class="arr" aria-hidden="true">→</span></a></div>
   </div>
   <div class="boat__media news__gallery">
    <figure class="reveal">
-    <button class="news__shot boat__shot" type="button" data-full="{R}assets/plovouci-dum.webp" data-alt="{t["boat_caption"]}"><img src="{R}assets/plovouci-dum.webp" width="1408" height="768" loading="lazy" alt="{t["boat_alt"]}"></button>
+    <button class="news__shot boat__shot" type="button" data-full="{prefix}assets/plovouci-dum.webp" data-alt="{t["boat_caption"]}"><img src="{prefix}assets/plovouci-dum.webp" width="1408" height="768" loading="lazy" alt="{t["boat_alt"]}"></button>
     <figcaption>{t["boat_caption"]}</figcaption>
    </figure>
    <figure class="reveal" style="--d:.1s">
-    <button class="news__shot boat__shot" type="button" data-full="{R}assets/plovouci-dum-pudorys.webp" data-alt="{t["boat_plan_caption"]}"><img src="{R}assets/plovouci-dum-pudorys.webp" width="1380" height="752" loading="lazy" alt="{t["boat_plan_alt"]}"></button>
+    <button class="news__shot boat__shot" type="button" data-full="{prefix}assets/plovouci-dum-pudorys.webp" data-alt="{t["boat_plan_caption"]}"><img src="{prefix}assets/plovouci-dum-pudorys.webp" width="1380" height="752" loading="lazy" alt="{t["boat_plan_alt"]}"></button>
     <figcaption>{t["boat_plan_caption"]}</figcaption>
    </figure>
   </div>
  </div>
 </section>
+'''
 
-<section class="sec sand" id="postup" aria-labelledby="postup-title">
+
+# 4.3 How an order goes and where the shops are
+
+
+def render_process(t):
+    """The four steps of an order."""
+    steps = "\n".join(
+        f'   <li class="step reveal" style="--d:{i * .12:.2f}s"><span class="k">0{i + 1}</span><h3>{heading}</h3><p>{text}</p></li>'
+        for i, (heading, text) in enumerate(t["steps"])
+    )
+    return f'''<section class="sec sand" id="postup" aria-labelledby="postup-title">
  <div class="wrap">
   <span class="eyebrow reveal">{t["steps_eyebrow"]}</span>
   <h2 class="display-lg reveal" id="postup-title" style="--d:.08s">{t["steps_title"]}</h2>
@@ -917,15 +1006,19 @@ def render(lang, path, locale):
   </ol>
  </div>
 </section>
+'''
 
-<section class="sec" id="prodejna" aria-labelledby="prodejna-title">
+
+def render_shops(t, prefix):
+    """The shop in Batina and the office in Prague, each with a map link."""
+    return f'''<section class="sec" id="prodejna" aria-labelledby="prodejna-title">
  <div class="wrap">
   <span class="eyebrow reveal">{t["loc_eyebrow"]}</span>
   <h2 class="display-lg reveal" id="prodejna-title" style="--d:.08s">{t["loc_title"]}</h2>
   <p class="lead reveal" style="--d:.16s">{t["loc_lead"]}</p>
   <div class="locs">
    <article class="loc loc--main reveal" style="--d:.1s">
-    <img class="loc__photo" src="{R}assets/prodejna-batina.webp" width="1400" height="646" loading="lazy" alt="{t["loc_batina_alt"]}">
+    <img class="loc__photo" src="{prefix}assets/prodejna-batina.webp" width="1400" height="646" loading="lazy" alt="{t["loc_batina_alt"]}">
     <span class="tag tag--timber">{t["loc_batina_tag"]}</span>
     <h3 class="loc__name">{t["loc_batina_name"]}</h3>
     <address>{t["loc_batina_addr"]}</address>
@@ -934,15 +1027,123 @@ def render(lang, path, locale):
    <article class="loc reveal" style="--d:.2s">
     <span class="tag tag--pond">{t["loc_praha_tag"]}</span>
     <h3 class="loc__name">{t["loc_praha_name"]}</h3>
-    <address>{t["loc_praha_addr"]}<br><a href="{PHONE_HREF}">{phone}</a></address>
+    <address>{t["loc_praha_addr"]}<br><a href="{PHONE_HREF}">{PHONE_HTML}</a></address>
     <a class="btn btn--ghost btn--sm" href="{MAP_PRAHA}" rel="noopener">{t["loc_map"]} <span class="arr" aria-hidden="true">→</span></a>
    </article>
   </div>
  </div>
 </section>
+'''
 
-{render_news(lang, t, R)}
-<section class="sec" id="faq" aria-labelledby="faq-title">
+
+# 4.4 News
+
+
+def render_news(lang, t, prefix):
+    """The news section, newest first. Without news it returns "" and the page has no such section."""
+    # ISO dates sort correctly as plain text.
+    items = sorted(NEWS.get("items", []), key=lambda i: i.get("date", ""), reverse=True)
+    if not items:
+        return ""
+    body = "\n".join(render_news_item(n, item, lang, t, prefix) for n, item in enumerate(items))
+    return f'''<section class="sec sand" id="novinky" aria-labelledby="novinky-title">
+ <div class="wrap">
+  <span class="eyebrow reveal">{t["news_eyebrow"]}</span>
+  <h2 class="display-lg reveal" id="novinky-title" style="--d:.08s">{t["news_title"]}</h2>
+  <div class="news">
+{body}
+  </div>
+ </div>
+</section>
+'''
+
+
+def render_news_item(n, item, lang, t, prefix):
+    """One news item; n is its position from 0. The texts come from GitHub issues, so they are escaped."""
+    title = html.escape(pick(item["title"], lang))
+
+    # An empty line separates paragraphs, a single line end stays a line end.
+    paragraphs = [p.strip() for p in pick(item.get("text", {}), lang).split("\n\n") if p.strip()]
+    paragraphs = [html.escape(p).replace("\n", "<br>") for p in paragraphs]
+    text = "".join(f"<p>{nbsp(p, lang)}</p>" for p in paragraphs)
+
+    # Category, date and, when it is filled in, the place
+    category = CATEGORIES.get(item.get("category"), CATEGORIES["obecne"])
+    place = html.escape(item.get("location", "").strip())
+    meta = (f'<span class="tag tag--{category["color"]}">{html.escape(category[lang])}</span>'
+            f'<time datetime="{item["date"]}">{fmt_date(item["date"], lang)}</time>'
+            + (f'<span class="news__loc">{PIN}{place}</span>' if place else ""))
+
+    photos = item.get("images", [])
+    gallery = render_news_gallery(item, lang, t, prefix) if photos else ""
+    count = f'<p class="news__count">{len(photos)} {t["news_photos"]}</p>' if len(photos) > 1 else ""
+
+    # The workflow fasto-news.yml links to this id in its reply on the issue. The delay stops
+    # growing at the fourth item, otherwise the later ones would appear too late.
+    return f'''   <article class="news__item reveal" id="novinka-{html.escape(item["id"])}" style="--d:{min(n, 3) * .08:.2f}s">
+    {gallery}
+    <div class="news__body">
+     <div class="news__meta">{meta}</div>
+     <h3 class="news__title">{nbsp(title, lang)}</h3>
+     <div class="news__text">{text}</div>
+     {count}
+    </div>
+   </article>'''
+
+
+def fmt_date(iso, lang):
+    """2026-10-05 as each language writes it: "5. 10. 2026", "5 October 2026", "5. 10. 2026."
+
+    Expects a real date. A month over 12 raises IndexError in English and stops the build.
+    """
+    year, month, day = (int(x) for x in iso.split("-"))
+    if lang == "en":
+        return f"{day} {MONTHS_EN[month - 1]} {year}"
+    return f"{day}. {month}. {year}" + ("." if lang == "hr" else "")
+
+
+def render_news_gallery(item, lang, t, prefix):
+    """Photos of one news item: up to NEWS_PHOTOS_SHOWN thumbnails, the rest as hidden buttons.
+
+    The hidden ones are there for the lightbox, which goes through all buttons of the gallery.
+    """
+    title = pick(item["title"], lang)
+    photos = item["images"]
+    shown, remaining = photos[:NEWS_PHOTOS_SHOWN], photos[NEWS_PHOTOS_SHOWN:]
+
+    thumbs = []
+    for k, photo in enumerate(shown):
+        # A photo without its own description is called "title – Photo 1".
+        alt = html.escape(photo.get("alt", {}).get(lang) or f'{title} – {t["news_photo"]} {k + 1}')
+        src = prefix + photo["src"]
+        is_last = k == len(shown) - 1
+        more = f'<span class="news__more">+{len(remaining)}</span>' if is_last and remaining else ""
+        thumbs.append(
+            f'<button class="news__shot{" news__shot--main" if k == 0 else ""}" type="button" data-full="{src}" data-alt="{alt}">'
+            f'<img src="{src}" width="{photo.get("w", 1200)}" height="{photo.get("h", 900)}" loading="lazy" alt="{alt}">{more}</button>'
+        )
+    # The hidden photos always get the "title – Photo 6" description, even if they have their own.
+    hidden = "".join(
+        f'<button class="news__shot" type="button" hidden data-full="{prefix}{photo["src"]}" '
+        f'data-alt="{html.escape(title)} – {t["news_photo"]} {k}"></button>'
+        for k, photo in enumerate(remaining, NEWS_PHOTOS_SHOWN + 1)
+    )
+    return f'<div class="news__gallery" data-count="{len(shown)}">{"".join(thumbs)}{hidden}</div>'
+
+
+# 4.5 Questions and contact
+
+
+def render_faq(t):
+    """Frequent questions; the first one is open."""
+    faq = "\n".join(
+        f'''   <details class="faq__item reveal" style="--d:{i * .06:.2f}s"{" open" if i == 0 else ""}>
+    <summary><h3>{question}</h3><span class="faq__icon" aria-hidden="true"></span></summary>
+    <div class="faq__a"><p>{answer}</p></div>
+   </details>'''
+        for i, (question, answer) in enumerate(all_questions(t))
+    )
+    return f'''<section class="sec" id="faq" aria-labelledby="faq-title">
  <div class="wrap two faq">
   <div class="sticky">
    <span class="eyebrow reveal">{t["faq_eyebrow"]}</span>
@@ -953,32 +1154,46 @@ def render(lang, path, locale):
   </div>
  </div>
 </section>
+'''
 
-<section class="close surface-ink" id="kontakt" aria-labelledby="kontakt-title">
+
+def render_contact(t):
+    """The closing call to action: phone and map."""
+    return f'''<section class="close surface-ink" id="kontakt" aria-labelledby="kontakt-title">
  <div class="close__bars" aria-hidden="true"></div>
  <div class="wrap close__in">
   <span class="eyebrow reveal">{t["close_eyebrow"]}</span>
   <h2 class="reveal" id="kontakt-title" style="--d:.08s">{t["close_title"]}</h2>
   <p class="reveal" style="--d:.16s">{t["close_lead"]}</p>
   <div class="close__actions reveal" style="--d:.24s">
-   <a class="btn" href="{PHONE_HREF}">{t["call"]} {phone} <span class="arr" aria-hidden="true">→</span></a>
+   <a class="btn" href="{PHONE_HREF}">{t["call"]} {PHONE_HTML} <span class="arr" aria-hidden="true">→</span></a>
    <a class="btn btn--ghost" href="{MAP_BATINA}" rel="noopener">{t["map_batina"]}</a>
   </div>
   <address class="reveal" style="--d:.32s">Fasto · {t["loc_batina_name"]}, Trg slobode 2, 31300 Batina · {t["loc_praha_name"]}, Loretánské náměstí 3</address>
  </div>
 </section>
+'''
 
-</main>
 
-<footer class="footer">
+# ---------------------------------------------------------------------------
+# 5. Footer and photo viewer
+# ---------------------------------------------------------------------------
+
+
+def render_footer(lang, t, prefix):
+    """Addresses, links, the commercial register and the language switch."""
+    # Ids of the sections, in the order of the labels in the texts
+    foot_offer = render_links(["nabytek", "skrine", "renovace", "zomes", "plovouci-dum"], t["foot_links"])
+    foot_company = render_links(["realizace", "postup", "prodejna", "faq"], t["foot_company_links"])
+    return f'''<footer class="footer">
  <div class="wrap">
   <div class="footer__grid">
    <div>
     <span class="logo" style="height:32px">
-     <img class="on-light" src="{R}assets/fasto-logo-charcoal.svg" alt="Fasto s.r.o." width="185" height="32">
-     <img class="on-dark" src="{R}assets/fasto-logo-white.svg" alt="Fasto s.r.o." width="185" height="32">
+     <img class="on-light" src="{prefix}assets/fasto-logo-charcoal.svg" alt="Fasto s.r.o." width="185" height="32">
+     <img class="on-dark" src="{prefix}assets/fasto-logo-white.svg" alt="Fasto s.r.o." width="185" height="32">
     </span>
-    <p>{t["loc_praha_addr"]}<br>tel.: <a href="{PHONE_HREF}">{phone}</a></p>
+    <p>{t["loc_praha_addr"]}<br>tel.: <a href="{PHONE_HREF}">{PHONE_HTML}</a></p>
     <p style="margin-top:12px">{t["loc_batina_name"]}<br>{t["loc_batina_addr"]}</p>
    </div>
    <div>
@@ -993,31 +1208,99 @@ def render(lang, path, locale):
 {foot_company}
      <li><a href="{REGISTRY}" rel="noopener">{t["registry"]}</a></li>
     </ul>
-    <div class="flags flags--foot" role="group" aria-label="{t["lang_label"]}">{flags}</div>
+    <div class="flags flags--foot" role="group" aria-label="{t["lang_label"]}">{render_flags(lang, prefix)}</div>
    </div>
   </div>
   <p class="footer__legal">{t["legal"]}</p>
  </div>
 </footer>
+'''
 
-<dialog class="lightbox" aria-label="{t["news_open"]}">
+
+def render_lightbox(t):
+    """The empty photo viewer. site.js fills it with the photo that was clicked."""
+    return f'''<dialog class="lightbox" aria-label="{t["news_open"]}">
  <button class="lightbox__close" type="button" aria-label="{t["lb_close"]}">×</button>
  <button class="lightbox__nav lightbox__prev" type="button" aria-label="{t["lb_prev"]}">←</button>
  <figure class="lightbox__fig"><img alt=""><figcaption></figcaption></figure>
  <button class="lightbox__nav lightbox__next" type="button" aria-label="{t["lb_next"]}">→</button>
 </dialog>
+'''
 
-<script src="{R}site.js"></script>
+
+# ---------------------------------------------------------------------------
+# The whole page
+# ---------------------------------------------------------------------------
+
+
+def render_page(lang, path, locale):
+    """The complete HTML of one language version. path is its folder: "", "en/" or "hr/"."""
+    prefix = "../" * path.count("/")
+
+    # 1. Prepare the texts
+    t = {key: nbsp(value, lang) for key, value in T[lang].items()}
+
+    # 2. Page head
+    head = render_head(lang, t, BASE + path, locale, prefix)
+
+    # 3. Header with the menu
+    header = render_header(lang, t, prefix)
+
+    # 4. Sections, in the order they stand on the page
+    sections = "\n".join([
+        # 4.1 Introduction
+        render_hero(t, prefix),
+        render_strip(t),
+        render_offers(t),
+        # 4.2 What Fasto makes
+        render_furniture(t),
+        render_formaldehyde(t),
+        render_wardrobes(t),
+        render_renovation(t),
+        render_works(t, prefix),
+        render_zomes(t, prefix),
+        render_floating_house(t, prefix),
+        # 4.3 How an order goes and where the shops are
+        render_process(t),
+        render_shops(t, prefix),
+        # 4.4 News
+        render_news(lang, t, prefix),
+        # 4.5 Questions and contact
+        render_faq(t),
+        render_contact(t),
+    ])
+
+    # 5. Footer and photo viewer
+    footer = render_footer(lang, t, prefix)
+    lightbox = render_lightbox(t)
+
+    return f'''{head}<body>
+<a class="skip" href="#obsah">{t["skip"]}</a>
+<div class="progress" aria-hidden="true"></div>
+
+{header}
+<main id="obsah">
+
+{sections}
+</main>
+
+{footer}
+{lightbox}
+<script src="{prefix}site.js"></script>
 </body>
 </html>
 '''
 
 
 def main():
+    """Write the page of every language."""
     for lang, path, locale, *_ in LANGS:
+        page = render_page(lang, path, locale)
+
+        # 6. Write the file
         out = HERE / path / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(render(lang, path, locale), encoding="utf-8")
+        out.write_text(page, encoding="utf-8")
         print("wrote", out.relative_to(HERE.parent))
 
 
