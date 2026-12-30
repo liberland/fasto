@@ -332,10 +332,19 @@ class ItemTextsTest(unittest.TestCase):
         self.assertEqual(news_sync.item_date({"date": "2026-10-15"}, make_issue()), "2026-10-15")
 
     def test_missing_or_unreadable_date_becomes_the_day_of_the_issue(self):
-        for date in ("", "15. 10. 2026", "2026-1-5", "zítra"):
+        for date in ("", "15. 10. 2026", "2026-1-5", "20261015", "zítra"):
             with self.subTest(date):
                 self.assertEqual(news_sync.item_date({"date": date}, make_issue()), "2026-11-30")
         self.assertEqual(news_sync.item_date({}, make_issue()), "2026-11-30")
+
+    def test_date_that_does_not_exist_becomes_the_day_of_the_issue(self):
+        # It has the right shape. It used to reach the pages and stop every deploy.
+        for date in ("2026-13-45", "2026-02-30", "2027-02-29", "0000-01-01"):
+            with self.subTest(date):
+                self.assertEqual(news_sync.item_date({"date": date}, make_issue()), "2026-11-30")
+
+    def test_leap_day_is_a_real_date(self):
+        self.assertEqual(news_sync.item_date({"date": "2028-02-29"}, make_issue()), "2028-02-29")
 
     def test_prefix_of_the_form_is_removed_from_the_title(self):
         for title in ("Novinka: Nová kuchyň", "novinka – Nová kuchyň", " Fasto - Nová kuchyň "):
@@ -459,6 +468,19 @@ class SyncTest(NewsSyncTest):
         self.assertEqual(items, [previous])
         self.assertIn("::warning::#1: Fotky se nepodařilo stáhnout", output)
         self.assertTrue((self.root / "news-errors.json").read_text().startswith("[[1, "))
+
+    def test_failed_photo_leaves_the_photos_of_the_previous_version(self):
+        # The previous version stays on the website, so it needs them. They used to be deleted.
+        # The first photo is fine: not even a part of the new ones may replace the old.
+        self.write_news([make_previous(updated_at="2026-11-30T00:00:00Z")])
+        folder = self.write_old_photo()
+        self.github.files[UPLOADS + "a"] = make_photo()
+        self.github.issues = [make_issue(body=f"![x]({UPLOADS}a) ![y]({UPLOADS}missing)")]
+
+        self.run_sync()
+
+        self.assertEqual([f.name for f in folder.iterdir()], ["1.jpg"])
+        self.assertEqual((folder / "1.jpg").read_bytes(), b"old photo")
 
     def test_one_bad_photo_does_not_stop_other_news(self):
         # A file that is not a photo at all is one more way to fail.

@@ -161,6 +161,19 @@ class NewsTest(unittest.TestCase):
         self.assertEqual(build.fmt_date("2026-01-31", "en"), "31 January 2026")
         self.assertEqual(build.fmt_date("2026-12-01", "en"), "1 December 2026")
 
+    def test_item_with_an_impossible_date_is_shown_without_it(self):
+        # A typing error in one item used to stop the build, and so every change of the website.
+        for date in ("2026-13-45", "2026-02-30", "", "zítra"):
+            for lang in ("cs", "en", "hr"):
+                with self.subTest(date, lang=lang):
+                    page = render_item(make_item(date=date), lang)
+
+                    self.assertIn("Nadpis", page)
+                    self.assertNotIn("<time", page)
+
+    def test_real_date_is_shown_with_its_machine_form(self):
+        self.assertIn('<time datetime="2026-10-05">5. 10. 2026</time>', render_item(make_item()))
+
     def test_html_from_an_issue_is_only_text(self):
         # Whatever somebody writes into an issue must not run on the website.
         page = render_item(make_item(title={"cs": "<script>x"}, text={"cs": "<img onerror=x>"}, location="<i>"))

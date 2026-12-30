@@ -108,8 +108,8 @@ SYNC NEWS                                              [main]
 |      2.2 get its photos                              [get_photos]
 |          IF unchanged since the last run and the photos are there?
 |             yes -> keep them
-|             no  -> download and shrink them          [image_urls, save_photos,
-|                                                       download, fetch_bytes]
+|             no  -> download and shrink all of them,  [image_urls, save_photos,
+|                    then replace the old ones          download, fetch_bytes]
 |          ON ERROR -> note it, keep the previous version, go on with the next one
 |      2.3 build the item                              [make_item]
 |             split the form into fields               [parse_body]
