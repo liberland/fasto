@@ -25,7 +25,7 @@ const countries = {
     seller: {
       name: 'FASTO s.r.o.', address: 'Loretánské náměstí 109/3, 118 00 Praha 1, Česká republika',
       idLabel: 'IČO', id: '252 65 474', vatLabel: 'DIČ', vat: 'CZ25265474',
-      phone: '+420 608 131 130', email: '',
+      phone: '+420 608 131 130', email: 'fasto@fasto.ll.land',
     },
     companyId: { label: 'IČO', digits: 8 },
   },
@@ -35,7 +35,7 @@ const countries = {
       name: 'FASTO s.r.o.', address: 'Loretánské náměstí 109/3, 118 00 Prag 1, Češka',
       store: 'Prodavaonica: Trg slobode 2, 31300 Batina, Hrvatska',
       idLabel: 'OIB', id: '05012307694', vatLabel: 'PDV ID', vat: 'HR05012307694',
-      phone: '+420 608 131 130', email: '',
+      phone: '+420 608 131 130', email: 'fasto@fasto.ll.land',
     },
     companyId: { label: 'OIB', digits: 11 },
   },
