@@ -25,6 +25,217 @@ Two static catalogues on the same design system. No build is needed to edit prod
 - Shared code is in `shop/`. After adding Tailwind classes to HTML or JS run `cd shop && npm install && npm run build`.
 - The pages use `../styles.css`, `../fonts/` and `../assets/`, so deploy the whole repository (Cloudflare Pages, Vercel, GitHub Pages).
 
+## How the program works
+
+The site is static. Two scripts prepare the main site; the rest runs in the visitor's browser.
+
+| Program | Runs | Does |
+|---|---|---|
+| `build.py` | by hand and in both workflows | Turns texts and news into the three main pages |
+| `news_sync.py` | in GitHub Actions, on every change of a `novinka` issue | Turns issues into news |
+| `site.js` | in the browser, on every public page | Menu, scrolling effects, photo viewer |
+| `b2b/app.js`, `liberlife/app.js` | in the browser, in the shops | Catalogue, detail, order; helpers they share are in `shop/ui.js` |
+
+Numbers in the trees are the numbers of the headings in the code.
+
+### How the program works: `build.py`
+
+Writes the main page in Czech, English and Croatian.
+
+**In:** texts in `T` in the script, `news/news.json`, `news/categories.json`
+**Out:** `index.html`, `en/index.html`, `hr/index.html`
+
+```
+BUILD PAGES                                            [main]
+|
+FOR EACH language (cs, en, hr)                         [render_page]
+|
++-- 1. Prepare the texts                               [nbsp]
+|      IF English?
+|         yes -> leave them
+|         no  -> glue one-letter words to the next word
+|
++-- 2. Page head                                       [render_head]
+|      2.1 links between the language versions
+|      2.2 data for search engines                     [json_ld]
+|      2.3 script that sends visitors to their language  [lang_redirect]
+|          IF a crawler, or coming from this site?  yes -> stay
+|          IF a language was picked before?
+|             yes -> that language
+|             no  -> by time zone: Prague cs, Zagreb hr, others en
+|
++-- 3. Header with the menu                            [render_header]
+|
++-- 4. Sections, in the order they stand on the page
+|      4.1 introduction            [render_hero, render_strip, render_offers]
+|      4.2 what Fasto makes        [render_furniture, render_formaldehyde,
+|                                   render_effects, render_wardrobes, render_renovation, render_works,
+|                                   render_work_photos, render_zomes, render_floating_house]
+|      4.3 order and shops         [render_process, render_shops]
+|      4.4 news                    [render_news]
+|          IF there are none?  yes -> no such section
+|          FOR EACH item, newest first                 [render_news_item, fmt_date]
+|             show 5 photos, hide the rest for the viewer  [render_news_gallery]
+|      4.5 questions and contact   [render_faq, render_contact]
+|
++-- 5. Footer and photo viewer                         [render_footer, render_lightbox]
+|
++-- 6. Write the file
+```
+
+**Decisions**
+
+- A missing translation of a news item is shown in Czech, because only Czech is required in the form.
+- Crawlers are never redirected, so that all three languages stay in search results.
+- Texts from issues are escaped; the texts in the script are not, because they contain HTML on purpose.
+
+### How the program works: `news_sync.py`
+
+Publishes `novinka` issues as news and takes closed ones down.
+
+**In:** issues of this repository, `news/news.json`, `news/categories.json`
+**Out:** `news/news.json`, photos in `news/issue-<number>/`, `news-errors.json` for the workflow when photos fail
+
+```
+SYNC NEWS                                              [main]
+|
++-- 1. Load the current news and the issues            [load_categories, load_news, fetch_issues]
+|
++-- 2. Turn each issue into a news item
+|      FOR EACH issue
+|      2.1 IF open and written by someone with write access?  [may_publish, can_write]
+|             no  -> delete its photos, go on with the next one
+|      2.2 get its photos                              [get_photos]
+|          IF unchanged since the last run and the photos are there?
+|             yes -> keep them
+|             no  -> download and shrink them          [image_urls, save_photos,
+|                                                       download, fetch_bytes]
+|          ON ERROR -> note it, keep the previous version, go on with the next one
+|      2.3 build the item                              [make_item]
+|             split the form into fields               [parse_body]
+|             date, title and text                     [item_date, clean_title, strip_images]
+|
++-- 3. Delete photos that no item uses                 [delete_orphan_folders]
+|
++-- 4. Save the news, newest first                     [save_news]
+|
++-- 5. Report                                          [report]
+       IF photos of some issue failed?
+          yes -> write news-errors.json; the workflow says so on the issue
+```
+
+**Decisions**
+
+- Anybody can open an issue in a public repository, so the author's access is checked, and when
+  GitHub gives no answer, nothing is published.
+- Items whose id does not start with `issue-` were written by hand and are never touched.
+- Photos are first asked for without the token. It is sent only to GitHub addresses that refuse.
+
+### How the program works: `site.js`
+
+Makes the finished pages move and react.
+
+```
+PAGE BEHAVIOUR
+|
++-- 1. Remember the language picked with the flags     [rememberLanguage]
++-- 2. Menu on small screens                           [setUpMenu]
++-- 3. Slide elements in when they come into view      [revealOnScroll]
+|      IF the browser cannot watch elements?  yes -> show everything at once
++-- 4. Highlight the menu link of the current section  [markActiveLink]
++-- 5. Progress line, header shadow, zome photo        [followScroll]
+|      IF the visitor wants less motion?  yes -> the photo stays still
+|
++-- 6. Photo viewer
+       IF the page has none, or an old browser?  yes -> stop
+       6.1 open the photo that was clicked             [show]
+       6.2 go to another: buttons, arrow keys, swipe   [show]
+           past the last photo -> the first one, and back
+       6.3 close and return to the photo
+```
+
+### How the program works: `b2b/app.js`
+
+Catalogue for companies with an order form.
+
+**In:** `b2b/products.js` · **Out:** the page, and the order sent to `config.form.endpoint`
+
+```
+B2B SHOP
+|
++-- 1. Company details                                 [showCompany]
+|      IF VAT payer?  yes -> prices without and with VAT,  no -> one price
+|
++-- 2. Catalogue
+|      2.1 category buttons with counts                [renderFilters]
+|      2.2 find products: category and all the words   [findProducts, countText]
+|      2.3 product cards                               [renderProducts, cardHtml]
+|          IF nothing found?  yes -> offer the whole catalogue
+|
++-- 3. Product detail                                  [openDetail]
+|
++-- 4. Order form
+|      4.1 product, company fields, consent            [openOrder, companyFieldsHtml]
+|      4.2 quantity 1 to 999 and the total             [readQuantity, showTotals]
+|
++-- 5. Send the order                                  [submitOrder]
+|      5.1 IF a field is wrong?  yes -> show all errors, stop    [orderRules]
+|          IF the hidden trap is filled in?  yes -> a robot, stop
+|      5.2 list the order                              [orderRows]
+|      5.3 send it                                     [Shop.send]
+|          ON ERROR -> message with the phone number, the form stays filled in
+|      5.4 summary                                     [showRecap]
+|          IF no endpoint is set?  yes -> say that the order was NOT sent
+|
++-- 6. Events: what each click and key starts          [selectCategory, resetFilters, changeQuantity]
+```
+
+### How the program works: `liberlife/app.js`
+
+The same kind of catalogue for three countries, with an inquiry instead of an order.
+
+**In:** `liberlife/data.js` · **Out:** the page, and the inquiry sent to `config.form.endpoint`
+
+```
+LIBERLIFE
+|
++-- 1. Country: language, currency and seller
+|      1.1 choose it at the start                      [initialCountry]
+|          ?zeme= in the address -> last choice -> time zone -> Czechia
+|      1.2 buttons in the header                       [renderCountries]
+|      1.3 switch it, remember it, redraw              [setCountry]
+|
++-- 2. Texts of the page                               [renderPage]
+|      2.1 fixed texts (data-t in index.html)
+|      2.2 promises, steps, questions
+|      2.3 seller                                      [sellerHtml]
+|          IF phone or e-mail is empty?  yes -> leave the row out
+|
++-- 3. Catalogue                                       [renderCatalog, cardHtml]
+|      IF Serbia?  yes -> also an approximate price in RSD
+|
++-- 4. Product detail                                  [openDetail]
+|
++-- 5. Inquiry form                                    [openInquiry, customerFieldsHtml, optionHtml]
+|      IF buying as a company?  yes -> ask for its name and number
+|
++-- 6. Send the inquiry                                [submitInquiry]
+|      6.1 check the fields; stop on an error or a robot  [inquiryRules]
+|      6.2 list the inquiry                            [inquiryRows]
+|      6.3 send it                                     [Shop.send]
+|          ON ERROR -> message, the form stays filled in
+|      6.4 summary                                     [showRecap]
+|          IF no endpoint is set?  yes -> say that the inquiry was NOT sent
+|
++-- 7. Events: what each click starts                  [selectCategory]
+```
+
+**Decisions for both shops**
+
+- A robot gets no message, so that it has nothing to adapt to.
+- The price with VAT is rounded per piece first, so the total is an exact multiple of the price in the catalogue.
+- Only the Czech company number is checked by its check digit; for HR and RS only the number of digits.
+
 ## News from issues
 
 - One open issue labelled `novinka` = one news item. Create it with the form: **Issues → New issue → Fasto – nová novinka** (or from https://fasto.ll.land/admin/).
