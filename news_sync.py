@@ -17,6 +17,7 @@ import shutil
 import sys
 import urllib.error
 import urllib.request
+from datetime import date as Date
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -52,6 +53,8 @@ FIELDS = {
 }
 IMG_MD = re.compile(r"!\[[^\]]*\]\((\S+?)\)")
 IMG_HTML = re.compile(r"<img\b[^>]*?\bsrc=[\"']([^\"']+)[\"'][^>]*>", re.I)
+# bare links that GitHub inserts for some uploads
+IMG_BARE = re.compile(r"(?<![(\"'])(https://github\.com/user-attachments/assets/[\w-]+)")
 
 
 def api(path, method="GET", body=None):
@@ -83,7 +86,11 @@ def can_write(login):
     if login not in _perm_cache:
         try:
             perm = api(f"/repos/{REPO}/collaborators/{login}/permission")["permission"]
-        except urllib.error.HTTPError:
+        except urllib.error.HTTPError as e:
+            # 404 = no such user. Anything else is a fault on GitHub's side: stop the
+            # run, otherwise published news would be deleted because of an outage.
+            if e.code != 404:
+                raise
             perm = "none"
         _perm_cache[login] = perm in ALLOWED_PERMISSIONS
     return _perm_cache[login]
@@ -104,11 +111,11 @@ def parse_body(body):
 
 
 def image_urls(text):
-    urls = IMG_MD.findall(text) + IMG_HTML.findall(text)
-    # bare links that GitHub inserts for some uploads
-    urls += re.findall(r"(?<![(\"'])(https://github\.com/user-attachments/assets/[\w-]+)", text)
+    """Photo links in the order they appear in the text; the first one is the main photo."""
+    matches = [m for pattern in (IMG_MD, IMG_HTML, IMG_BARE) for m in pattern.finditer(text)]
+    matches.sort(key=lambda m: m.start())
     seen, out = set(), []
-    for u in urls:
+    for u in (m.group(1) for m in matches):
         if u not in seen and u.startswith(IMAGE_HOSTS):
             seen.add(u)
             out.append(u)
@@ -124,11 +131,12 @@ def strip_images(text):
 
 def download(url):
     for auth in (False, True):
-        headers = {"User-Agent": "fasto-news-sync"}
+        req = urllib.request.Request(url, headers={"User-Agent": "fasto-news-sync"})
         if auth:
-            headers["Authorization"] = f"Bearer {TOKEN}"
+            # "Unredirected": GitHub redirects photos to a storage server, which must not get the token.
+            req.add_unredirected_header("Authorization", f"Bearer {TOKEN}")
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if auth or e.code not in (401, 403, 404):
@@ -137,18 +145,36 @@ def download(url):
 
 
 def save_photos(number, urls):
+    """Download and resize the photos, then replace the issue's folder with them."""
+    # Everything is prepared in memory first. If one photo fails, the old folder
+    # stays as it was, because the previous version of the item still uses it.
+    files, images = [], []
+    for k, url in enumerate(urls, 1):
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(download(url)))).convert("RGB")
+        im.thumbnail((MAX_SIDE, MAX_SIDE))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=82, optimize=True, progressive=True)
+        files.append((f"{k}.jpg", buf.getvalue()))
+        images.append({"src": f"news/issue-{number}/{k}.jpg", "w": im.size[0], "h": im.size[1]})
+
     folder = NEWS_DIR / f"issue-{number}"
     if folder.exists():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
-    images = []
-    for k, url in enumerate(urls, 1):
-        im = ImageOps.exif_transpose(Image.open(io.BytesIO(download(url)))).convert("RGB")
-        im.thumbnail((MAX_SIDE, MAX_SIDE))
-        path = folder / f"{k}.jpg"
-        im.save(path, "JPEG", quality=82, optimize=True, progressive=True)
-        images.append({"src": f"news/issue-{number}/{k}.jpg", "w": im.size[0], "h": im.size[1]})
+    for name, data in files:
+        (folder / name).write_bytes(data)
     return images
+
+
+def valid_date(text):
+    """True for a real date written as 2026-10-15 (build.py cannot handle others)."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        return False
+    try:
+        Date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def main():
@@ -180,7 +206,7 @@ def main():
                 published.append(prev)
             continue
         date = f.get("date", "")
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        if not valid_date(date):
             date = issue["created_at"][:10]
         title = re.sub(r"^\s*(novinka|fasto)\s*[:–-]\s*", "", issue["title"], flags=re.I).strip()
         published.append({
