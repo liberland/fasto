@@ -20,7 +20,7 @@ Two static catalogues on the same design system. No build is needed to edit prod
 | Images (4:3) | `b2b/img/` | `liberlife/img/` |
 
 - **Orders are not sent until `config.form.endpoint` is set** (Formspree, Web3Forms or your own). Until then the page says so and shows only the summary.
-- Values in `[brackets]` are placeholders. When real products and contacts are in, set `sampleData: false` and remove `<meta name="robots" content="noindex">` from the page.
+- An empty phone or e-mail is hidden on the page. When real products and contacts are in, set `sampleData: false` and remove `<meta name="robots" content="noindex">` from the page.
 - `https://fasto.ll.land/liberlife/?zeme=hr` (`cz`, `hr`, `rs`) links to one country.
 - Shared code is in `shop/`. After adding Tailwind classes to HTML or JS run `cd shop && npm install && npm run build`.
 - The pages use `../styles.css`, `../fonts/` and `../assets/`, so deploy the whole repository (Cloudflare Pages, Vercel, GitHub Pages).

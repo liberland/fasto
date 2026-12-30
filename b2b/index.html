@@ -25,7 +25,7 @@
  <div class="wrap flex flex-wrap items-center gap-x-6 gap-y-2 py-2 text-[13px] leading-5">
   <strong class="topbar__badge"><span>Prodej pouze na IČO</span></strong>
   <span class="max-sm:hidden">Tel.: <span data-phone></span></span>
-  <span class="max-md:hidden">E-mail: <span data-email></span></span>
+  <span class="max-md:hidden" data-email-row>E-mail: <span data-email></span></span>
   <span class="ml-auto max-lg:hidden"><span data-company="name"></span> · IČO <span data-company="ico"></span> · DIČ <span data-company="dic"></span></span>
  </div>
 </div>
@@ -53,7 +53,7 @@
     <div class="quick__box grid gap-1 text-[15px]">
      <b class="font-display">B2B oddělení</b>
      <span>Telefon: <span data-phone></span></span>
-     <span>E-mail: <span data-email></span></span>
+     <span data-email-row>E-mail: <span data-email></span></span>
     </div>
    </details>
   </nav>
@@ -133,7 +133,7 @@
    <div class="mt-8 grid gap-8 text-[15px] leading-6 md:grid-cols-3">
     <p><b class="font-display" data-company="name"></b><br><span data-company="address"></span></p>
     <p>IČO: <span data-company="ico"></span><br>DIČ: <span data-company="dic"></span><br><span id="dph-pata"></span></p>
-    <p class="topbar">Telefon: <span data-phone></span><br>E-mail: <span data-email></span><br>Prodej pouze na IČO</p>
+    <p class="topbar">Telefon: <span data-phone></span><span data-email-row><br>E-mail: <span data-email></span></span><br>Prodej pouze na IČO</p>
    </div>
    <p class="topbar mt-10 text-[13px] leading-5 opacity-75"><span data-company="registry"></span> Foto skladu: <a href="https://commons.wikimedia.org/wiki/File:Modern_warehouse_with_pallet_rack_storage_system.jpg" rel="noopener">Axisadman, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener license">CC BY-SA 3.0</a>, oříznuto.</p>
   </div>

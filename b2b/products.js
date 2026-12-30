@@ -2,7 +2,6 @@
    FASTO B2B – NASTAVENÍ A PRODUKTY
    Tady se upravuje vše běžné: kontakty, DPH, formulář, sortiment, ceny.
    Po úpravě stačí soubor uložit a nahrát, nic se nesestavuje.
-   Údaje v [hranatých závorkách] jsou zástupné – nahraďte je skutečnými.
    ===================================================================== */
 
 const config = {
@@ -13,9 +12,9 @@ const config = {
     address: 'Loretánské náměstí 109/3, Hradčany, 118 00 Praha 1',
     registry: 'Zapsána v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 353965.',
     ico: '252 65 474',
-    dic: '[CZXXXXXXXX]',
+    dic: 'CZ25265474',
     phone: '+420 608 131 130',
-    email: '[objednavky@domena.cz]',
+    email: '', // dokud je prázdný, řádky s e-mailem se nezobrazují
   },
 
   // DPH: payer = true zobrazuje ceny bez DPH i s DPH, false jen jednu konečnou cenu.
