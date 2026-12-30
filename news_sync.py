@@ -25,6 +25,7 @@ import shutil
 import sys
 import urllib.error
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -220,23 +221,28 @@ def fetch_bytes(url, headers):
 def save_photos(folder_name, urls):
     """Download photos into news/<folder_name>/ as 1.jpg, 2.jpg, … and return their list.
 
-    The folder is emptied first, before anything is downloaded. When a download fails, the
-    earlier photos are therefore already gone.
+    The earlier photos are replaced only after all the new ones are ready. When one fails,
+    the folder stays as it was, because the previous version of the item still uses it.
     """
-    folder = NEWS_DIR / folder_name
-    delete_folder(folder)
-    folder.mkdir(parents=True)
-    photos = []
+    photos, files = [], []
     for number, url in enumerate(urls, 1):
         # Phones store a photo lying on its side with a note how to turn it. Turn it for
         # real, because the note is not kept in the saved file.
         photo = ImageOps.exif_transpose(Image.open(io.BytesIO(download(url)))).convert("RGB")
         # Only makes a photo smaller, never larger, and keeps its proportions.
         photo.thumbnail((MAX_SIDE, MAX_SIDE))
-        photo.save(folder / f"{number}.jpg", "JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True)
+        file = io.BytesIO()
+        photo.save(file, "JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True)
+        files.append(file.getvalue())
         width, height = photo.size
         # The size goes into the page, so that the text does not jump while photos load.
         photos.append({"src": f"news/{folder_name}/{number}.jpg", "w": width, "h": height})
+
+    folder = NEWS_DIR / folder_name
+    delete_folder(folder)
+    folder.mkdir(parents=True)
+    for number, content in enumerate(files, 1):
+        (folder / f"{number}.jpg").write_bytes(content)
     return photos
 
 
@@ -280,13 +286,15 @@ def parse_body(body):
 
 
 def item_date(fields, issue):
-    """The date from the form, or the day the issue was created if it is not YYYY-MM-DD.
-
-    Only the shape is checked, so an impossible date such as 2026-13-45 passes.
-    """
-    date = fields.get("date", "")
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
-        return date
+    """The date from the form, or the day the issue was created if it is not a real YYYY-MM-DD."""
+    written = fields.get("date", "")
+    # The shape is checked separately, because fromisoformat also accepts 20261015.
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", written):
+        try:
+            date.fromisoformat(written)
+            return written
+        except ValueError:
+            pass  # an impossible date such as 2026-13-45
     return issue["created_at"][:10]
 
 

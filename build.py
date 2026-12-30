@@ -14,6 +14,7 @@ The numbered headings match the tree in README.md, "How the program works: build
 import html
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -1067,11 +1068,12 @@ def render_news_item(n, item, lang, t, prefix):
     paragraphs = [html.escape(p).replace("\n", "<br>") for p in paragraphs]
     text = "".join(f"<p>{nbsp(p, lang)}</p>" for p in paragraphs)
 
-    # Category, date and, when it is filled in, the place
+    # Category, date when it is a real one, and the place when it is filled in
     category = CATEGORIES.get(item.get("category"), CATEGORIES["obecne"])
     place = html.escape(item.get("location", "").strip())
+    day = fmt_date(item.get("date", ""), lang)
     meta = (f'<span class="tag tag--{category["color"]}">{html.escape(category[lang])}</span>'
-            f'<time datetime="{item["date"]}">{fmt_date(item["date"], lang)}</time>'
+            + (f'<time datetime="{item["date"]}">{day}</time>' if day else "")
             + (f'<span class="news__loc">{PIN}{place}</span>' if place else ""))
 
     photos = item.get("images", [])
@@ -1094,9 +1096,14 @@ def render_news_item(n, item, lang, t, prefix):
 def fmt_date(iso, lang):
     """2026-10-05 as each language writes it: "5. 10. 2026", "5 October 2026", "5. 10. 2026."
 
-    Expects a real date. A month over 12 raises IndexError in English and stops the build.
+    Returns "" for a date that does not exist, e.g. a typing error in news.json. One such item
+    must not stop the build, because then nothing on the website could be updated.
     """
-    year, month, day = (int(x) for x in iso.split("-"))
+    try:
+        real = date.fromisoformat(iso)
+    except ValueError:
+        return ""
+    year, month, day = real.year, real.month, real.day
     if lang == "en":
         return f"{day} {MONTHS_EN[month - 1]} {year}"
     return f"{day}. {month}. {year}" + ("." if lang == "hr" else "")
