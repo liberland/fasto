@@ -1,0 +1,25 @@
+# Runs the unit tests; see "Tests" in the README.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Pillow for news_sync.py
+        run: pip install pillow
+      - name: Python tests
+        run: python3 -m unittest discover tests
+      - name: JavaScript tests
+        run: node --test tests/*.test.js
