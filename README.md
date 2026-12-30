@@ -236,6 +236,36 @@ LIBERLIFE
 - The price with VAT is rounded per piece first, so the total is an exact multiple of the price in the catalogue.
 - Only the Czech company number is checked by its check digit; for HR and RS only the number of digits.
 
+## Tests
+
+Python tests need Pillow (`pip install pillow`), JavaScript tests need only Node 22 or newer.
+Run both from the root of the repository; each takes under a second:
+
+```bash
+python3 -m unittest discover tests
+```
+
+```bash
+node --test tests/*.test.js
+```
+
+GitHub runs the same commands for every pull request and every push to `main`
+(`.github/workflows/tests.yml`). The deploy does not wait for them.
+
+| File | What it checks |
+|---|---|
+| `tests/test_build.py` | Typography, language switch, work photos, news, and that the committed pages match the texts |
+| `tests/test_news_sync.py` | Who may publish, reading the issue form, photos, removing news, failed downloads |
+| `tests/site.test.js` | Menu, effects on scroll, photo viewer |
+| `tests/ui.test.js` | Prices, checks of forms, sending an order, dialogs |
+| `tests/b2b.test.js` | Catalogue, search, quantity, VAT, order; the data in `b2b/products.js` |
+| `tests/liberlife.test.js` | Choice of country, catalogue, inquiry; the data in `liberlife/data.js` |
+| `tests/fake-page.js` | Not a test: the small stand-in for a browser used by the JavaScript tests |
+
+Not covered, check by hand in a browser: how the pages look, moving with the keyboard inside
+dialogs, the redirect by language in the page head, the page `admin/`, both workflows, and
+the real GitHub and form service.
+
 ## News from issues
 
 - One open issue labelled `novinka` = one news item. Create it with the form: **Issues → New issue → Fasto – nová novinka** (or from https://fasto.ll.land/admin/).
