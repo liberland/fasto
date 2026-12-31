@@ -18,7 +18,8 @@ const config = {
     // Na tento e-mail píší zákazníci. Stránka ho ukazuje jako odkaz v horní liště, v okénku
     // s kontaktem a v patičce; když zůstane prázdný, řádky s e-mailem se skryjí.
     // Objednávky z formuláře sem samy nechodí, jejich příjemce se nastavuje u služby ve form níže.
-    // Stejnou adresu má i LiberLife v liberlife/data.js, při změně upravte obě místa.
+    // Stejnou adresu má LiberLife (liberlife/data.js) a hlavní web (EMAIL v build.py), při změně
+    // upravte všechna místa.
     email: 'prodej@fasto.ll.land',
   },
 

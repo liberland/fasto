@@ -20,8 +20,9 @@ const config = {
 };
 
 // seller je firma, která v dané zemi prodává. Stránka ho ukazuje v patičce a jeho telefon a e-mail
-// jsou odkazy, na které zákazník klikne; prázdný údaj se vynechá. Česko i Chorvatsko prodává FASTO,
-// proto mají stejný e-mail jako obchod B2B (b2b/products.js); při změně upravte všechna tři místa.
+// jsou odkazy, na které zákazník klikne; prázdný údaj se vynechá. Všechny země mají
+// společný e-mail, i když v Srbsku prodává Liberland Group. Stejný je i v obchodě B2B (b2b/products.js)
+// a na hlavním webu (EMAIL v build.py), při změně upravte všechna místa.
 // Poptávky z formuláře na tento e-mail samy nechodí, jejich příjemce se nastavuje u služby v config.form.
 const countries = {
   cz: {
@@ -49,7 +50,7 @@ const countries = {
     seller: {
       name: 'Liberland Group d.o.o.', address: 'Čitaonička 3, 25000 Sombor, Srbija',
       idLabel: 'PIB', id: '111215384', vatLabel: 'Matični broj', vat: '21443298',
-      phone: '', email: '',
+      phone: '', email: 'prodej@fasto.ll.land',
     },
     companyId: { label: 'PIB', digits: 9 },
   },

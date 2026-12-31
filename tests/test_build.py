@@ -245,6 +245,17 @@ class PageTest(unittest.TestCase):
 
                 self.assertEqual(set(re.findall(r'href="#([^"]+)"', page)) - ids, set())
 
+    def test_email_is_the_same_as_in_both_shops(self):
+        # It is written in three files, so it is easy to change only one of them.
+        written = [build.EMAIL]
+        for path in ("b2b/products.js", "liberlife/data.js"):
+            written += re.findall(r"email: '([^']*@[^']*)'", (build.HERE / path).read_text(encoding="utf-8"))
+
+        self.assertEqual(written, [build.EMAIL] * 5)
+        for lang, page in self.pages.items():
+            with self.subTest(lang):
+                self.assertEqual(page.count(f'href="mailto:{build.EMAIL}"'), 3)
+
     def test_no_id_is_used_twice(self):
         for lang, page in self.pages.items():
             with self.subTest(lang):

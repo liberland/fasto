@@ -21,6 +21,10 @@ HERE = Path(__file__).parent
 BASE = "https://fasto.ll.land/"
 PHONE = "+420 608 131 130"
 PHONE_HREF = "tel:+420608131130"
+# Shown in the shop section, the contact and the footer, and given to search engines. The shops have
+# the same address in b2b/products.js and liberlife/data.js, so change it there too.
+EMAIL = "prodej@fasto.ll.land"
+EMAIL_LINK = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
 # The number as shown on the page: it must not break across two lines.
 PHONE_HTML = PHONE.replace(" ", "&nbsp;")
 # These links go straight into href="…", so their "&" is already written as "&amp;".
@@ -589,6 +593,7 @@ def json_ld(lang, t, url):
                 "image": BASE + "assets/zome-u-rybnika.webp",
                 "description": t["description"],
                 "telephone": PHONE,
+                "email": EMAIL,
                 "taxID": "25265474",
                 "address": {
                     "@type": "PostalAddress",
@@ -1028,7 +1033,7 @@ def render_shops(t, prefix):
    <article class="loc reveal" style="--d:.2s">
     <span class="tag tag--pond">{t["loc_praha_tag"]}</span>
     <h3 class="loc__name">{t["loc_praha_name"]}</h3>
-    <address>{t["loc_praha_addr"]}<br><a href="{PHONE_HREF}">{PHONE_HTML}</a></address>
+    <address>{t["loc_praha_addr"]}<br><a href="{PHONE_HREF}">{PHONE_HTML}</a><br>{EMAIL_LINK}</address>
     <a class="btn btn--ghost btn--sm" href="{MAP_PRAHA}" rel="noopener">{t["loc_map"]} <span class="arr" aria-hidden="true">→</span></a>
    </article>
   </div>
@@ -1165,7 +1170,7 @@ def render_faq(t):
 
 
 def render_contact(t):
-    """The closing call to action: phone and map."""
+    """The closing call to action: phone, map and e-mail."""
     return f'''<section class="close surface-ink" id="kontakt" aria-labelledby="kontakt-title">
  <div class="close__bars" aria-hidden="true"></div>
  <div class="wrap close__in">
@@ -1176,7 +1181,7 @@ def render_contact(t):
    <a class="btn" href="{PHONE_HREF}">{t["call"]} {PHONE_HTML} <span class="arr" aria-hidden="true">→</span></a>
    <a class="btn btn--ghost" href="{MAP_BATINA}" rel="noopener">{t["map_batina"]}</a>
   </div>
-  <address class="reveal" style="--d:.32s">Fasto · {t["loc_batina_name"]}, Trg slobode 2, 31300 Batina · {t["loc_praha_name"]}, Loretánské náměstí 3</address>
+  <address class="reveal" style="--d:.32s">Fasto · {t["loc_batina_name"]}, Trg slobode 2, 31300 Batina · {t["loc_praha_name"]}, Loretánské náměstí 3 · {EMAIL_LINK}</address>
  </div>
 </section>
 '''
@@ -1200,7 +1205,7 @@ def render_footer(lang, t, prefix):
      <img class="on-light" src="{prefix}assets/fasto-logo-charcoal.svg" alt="Fasto s.r.o." width="185" height="32">
      <img class="on-dark" src="{prefix}assets/fasto-logo-white.svg" alt="Fasto s.r.o." width="185" height="32">
     </span>
-    <p>{t["loc_praha_addr"]}<br>tel.: <a href="{PHONE_HREF}">{PHONE_HTML}</a></p>
+    <p>{t["loc_praha_addr"]}<br>tel.: <a href="{PHONE_HREF}">{PHONE_HTML}</a><br>e-mail: {EMAIL_LINK}</p>
     <p style="margin-top:12px">{t["loc_batina_name"]}<br>{t["loc_batina_addr"]}</p>
    </div>
    <div>
