@@ -19,6 +19,10 @@ const config = {
   rsdPerEur: 117.2,
 };
 
+// seller je firma, která v dané zemi prodává. Stránka ho ukazuje v patičce a jeho telefon a e-mail
+// jsou odkazy, na které zákazník klikne; prázdný údaj se vynechá. Česko i Chorvatsko prodává FASTO,
+// proto mají stejný e-mail jako obchod B2B (b2b/products.js); při změně upravte všechna tři místa.
+// Poptávky z formuláře na tento e-mail samy nechodí, jejich příjemce se nastavuje u služby v config.form.
 const countries = {
   cz: {
     lang: 'cs', locale: 'cs-CZ', currency: 'CZK', flag: 'cz', timeZone: 'Europe/Prague',

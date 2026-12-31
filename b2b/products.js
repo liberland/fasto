@@ -14,6 +14,11 @@ const config = {
     ico: '252 65 474',
     dic: 'CZ25265474',
     phone: '+420 608 131 130',
+
+    // Na tento e-mail píší zákazníci. Stránka ho ukazuje jako odkaz v horní liště, v okénku
+    // s kontaktem a v patičce; když zůstane prázdný, řádky s e-mailem se skryjí.
+    // Objednávky z formuláře sem samy nechodí, jejich příjemce se nastavuje u služby ve form níže.
+    // Stejnou adresu má i LiberLife v liberlife/data.js, při změně upravte obě místa.
     email: 'prodej@fasto.ll.land',
   },
 
