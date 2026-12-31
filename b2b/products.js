@@ -14,7 +14,7 @@ const config = {
     ico: '252 65 474',
     dic: 'CZ25265474',
     phone: '+420 608 131 130',
-    email: 'fasto@ll.land',
+    email: 'prodej@fasto.ll.land',
   },
 
   // DPH: payer = true zobrazuje ceny bez DPH i s DPH, false jen jednu konečnou cenu.
